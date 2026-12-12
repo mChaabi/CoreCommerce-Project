@@ -1,0 +1,87 @@
+package OpenStore.OpenStore.service;
+
+import OpenStore.OpenStore.dto.ProductDtos;
+import OpenStore.OpenStore.entity.Category;
+import OpenStore.OpenStore.entity.Product;
+import OpenStore.OpenStore.exception.DuplicateResourceException;
+import OpenStore.OpenStore.exception.ResourceNotFoundException;
+import OpenStore.OpenStore.mapper.ProductMapper;
+import OpenStore.OpenStore.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final CategoryService categoryService;
+    private final ProductMapper productMapper;
+
+    public List<ProductDtos.ProductResponse> findActiveByCategorySlug(String slug) {
+        return productRepository.findByActiveTrueAndCategory_SlugOrderByNameAsc(slug).stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    public List<ProductDtos.ProductResponse> searchActiveByName(String keyword) {
+        return productRepository.findByActiveTrueAndNameContainingIgnoreCase(keyword).stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    public ProductDtos.ProductResponse findById(Long id) {
+        Product product = productRepository.findByIdWithCategory(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", "id", id));
+        return productMapper.toResponse(product);
+    }
+
+    public List<ProductDtos.ProductResponse> findLowStock(int threshold) {
+        return productRepository.findByActiveTrueAndStockQtyLessThanEqual(threshold).stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public ProductDtos.ProductResponse create(ProductDtos.ProductRequest request) {
+        String normalizedSku = request.sku().trim().toUpperCase();
+        if (productRepository.findBySku(normalizedSku).isPresent()) {
+            throw new DuplicateResourceException("Product already exists with SKU: " + normalizedSku);
+        }
+
+        Category category = categoryService.getCategoryEntity(request.categoryId());
+        Product saved = productRepository.save(productMapper.toEntity(request, category));
+        return productMapper.toResponse(saved);
+    }
+
+    @Transactional
+    public ProductDtos.ProductResponse update(Long id, ProductDtos.ProductRequest request) {
+        Product product = getProductEntity(id);
+        String normalizedSku = request.sku().trim().toUpperCase();
+
+        productRepository.findBySku(normalizedSku)
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new DuplicateResourceException("Product already exists with SKU: " + normalizedSku);
+                });
+
+        Category category = categoryService.getCategoryEntity(request.categoryId());
+        productMapper.updateEntity(request, category, product);
+        return productMapper.toResponse(product);
+    }
+
+    @Transactional
+    public void deactivate(Long id) {
+        Product product = getProductEntity(id);
+        product.setActive(false);
+    }
+
+    public Product getProductEntity(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", "id", id));
+    }
+}

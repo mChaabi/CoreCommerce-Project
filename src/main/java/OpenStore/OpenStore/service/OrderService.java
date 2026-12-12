@@ -1,0 +1,135 @@
+package OpenStore.OpenStore.service;
+
+import OpenStore.OpenStore.dto.OrderDtos;
+import OpenStore.OpenStore.entity.*;
+import OpenStore.OpenStore.enums.OrderStatus;
+import OpenStore.OpenStore.enums.PaymentMethod;
+import OpenStore.OpenStore.enums.PaymentStatus;
+import OpenStore.OpenStore.exception.InsufficientStockException;
+import OpenStore.OpenStore.exception.InvalidOrderStateException;
+import OpenStore.OpenStore.exception.ResourceNotFoundException;
+import OpenStore.OpenStore.mapper.OrderMapper;
+import OpenStore.OpenStore.repository.OrderRepository;
+import OpenStore.OpenStore.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final ProductRepository productRepository;
+    private final UserService userService;
+    private final AddressService addressService;
+    private final OrderMapper orderMapper;
+
+    public List<OrderDtos.OrderResponse> findUserOrders(Long userId) {
+        return orderRepository.findByUser_IdOrderByCreatedAtDesc(userId).stream()
+                .map(orderMapper::toResponse)
+                .toList();
+    }
+
+    public OrderDtos.OrderResponse findUserOrderDetails(Long userId, Long orderId) {
+        Order order = orderRepository.findUserOrderDetails(orderId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        return orderMapper.toResponse(order);
+    }
+
+    @Transactional
+    public OrderDtos.OrderResponse createOrder(Long userId, OrderDtos.CreateOrderRequest request) {
+        User user = userService.getUserEntity(userId);
+        Address shippingAddress = addressService.getActiveUserAddress(userId, request.addressId());
+
+        Order order = Order.builder()
+                .orderNumber(generateOrderNumber())
+                .status(OrderStatus.PENDING)
+                .totalAmount(BigDecimal.ZERO)
+                .user(user)
+                .address(shippingAddress)
+                .build();
+
+        BigDecimal computedTotal = BigDecimal.ZERO;
+
+        for (OrderDtos.OrderItemRequest itemReq : request.items()) {
+            int updatedRows = productRepository.decrementStockIfAvailable(itemReq.productId(), itemReq.quantity());
+            if (updatedRows == 0) {
+                throw new InsufficientStockException(itemReq.productId(), itemReq.quantity());
+            }
+
+            Product product = productRepository.findById(itemReq.productId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Product", "id", itemReq.productId()));
+
+            BigDecimal lineTotal = product.getPrice().multiply(BigDecimal.valueOf(itemReq.quantity()));
+            computedTotal = computedTotal.add(lineTotal);
+
+            OrderItem orderItem = OrderItem.builder()
+                    .order(order)
+                    .product(product)
+                    .quantity(itemReq.quantity())
+                    .unitPrice(product.getPrice())
+                    .build();
+
+            order.getItems().add(orderItem);
+        }
+
+        order.setTotalAmount(computedTotal);
+
+        PaymentStatus initialPaymentStatus = request.paymentMethod() == PaymentMethod.CASH_ON_DELIVERY
+                ? PaymentStatus.PENDING
+                : PaymentStatus.PENDING;
+
+        Payment payment = Payment.builder()
+                .order(order)
+                .method(request.paymentMethod())
+                .status(initialPaymentStatus)
+                .amount(computedTotal)
+                .paidAt(null)
+                .build();
+        order.setPayment(payment);
+
+        Order saved = orderRepository.save(order);
+        return orderMapper.toResponse(saved);
+    }
+
+    @Transactional
+    public OrderDtos.OrderResponse updateStatus(Long orderId, OrderStatus nextStatus) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+
+        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.DELIVERED) {
+            throw new InvalidOrderStateException("Cannot change status of a " + order.getStatus() + " order");
+        }
+
+        if (nextStatus == OrderStatus.CANCELLED) {
+            for (OrderItem item : order.getItems()) {
+                productRepository.incrementStock(item.getProduct().getId(), item.getQuantity());
+            }
+            if (order.getPayment() != null && order.getPayment().getStatus() == PaymentStatus.COMPLETED) {
+                order.getPayment().setStatus(PaymentStatus.REFUNDED);
+            }
+        }
+
+        if (nextStatus == OrderStatus.DELIVERED
+                && order.getPayment() != null
+                && order.getPayment().getMethod() == PaymentMethod.CASH_ON_DELIVERY
+                && order.getPayment().getStatus() == PaymentStatus.PENDING) {
+            order.getPayment().setStatus(PaymentStatus.COMPLETED);
+            order.getPayment().setPaidAt(LocalDateTime.now());
+        }
+
+        order.setStatus(nextStatus);
+        return orderMapper.toResponse(order);
+    }
+
+    private String generateOrderNumber() {
+        return "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    }
+}
