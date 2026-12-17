@@ -12,6 +12,7 @@
    <form id="orderForm" class="box fields" th:if="${!#lists.isEmpty(addresses)}" th:action="@{/checkout/order}" method="post">
     <h2>Deliver to</h2>
     <label class="choice" th:each="a, s : ${addresses}">
+     <input type="hidden" name="now" value="1" th:if="${now}">
      <input type="radio" name="addressId" th:value="${a.id()}" th:checked="${s.first}">
      <span th:text="${a.fullName()} + ', ' + ${a.street()} + ', ' + ${a.city()} + ' · ' + ${a.phone()}"></span>
     </label>
@@ -20,6 +21,7 @@
    <details class="box" th:open="${#lists.isEmpty(addresses)}">
     <summary><strong>+ Add a new address</strong></summary>
     <form class="fields" th:action="@{/checkout/address}" method="post">
+     <input type="hidden" name="now" value="1" th:if="${now}">
      <input name="fullName" placeholder="Full name" required>
      <input name="phone" placeholder="Phone" required>
      <input name="street" placeholder="Street" required>

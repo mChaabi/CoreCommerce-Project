@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Long> {
 
@@ -19,4 +20,6 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
     @Modifying(flushAutomatically = true)
     @Query("UPDATE ProductVariant v SET v.stockQty = v.stockQty + :qty WHERE v.id = :id")
     int incrementStock(@Param("id") Long id, @Param("qty") int qty);
+
+    Optional<ProductVariant> findByProduct_IdAndSizeAndColor(Long productId, String size, String color);
 }

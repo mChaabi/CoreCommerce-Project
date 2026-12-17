@@ -13,30 +13,54 @@
   <div class="price" th:text="'$' + ${#numbers.formatDecimal(product.price(), 1, 2)}"></div>
   <p th:text="${product.description()}"></p>
   <p th:text="${product.stockQty() > 0} ? ${product.stockQty()} + ' in stock' : 'Sold out'"></p>
-  <form class="fields" id="options" th:action="@{/cart/add}" method="post">
+  <form class="fields" id="options" th:action="@{/cart/add}" method="post" th:data-price="${product.price()}">
    <div class="swatches" id="swatches"></div>
    <p class="cat" id="pick"></p>
+   <p th:if="${#lists.isEmpty(variants)}">Sizes coming soon.</p>
    <div class="sizes">
     <label class="size" th:each="v : ${variants}" th:data-color="${v.color()}" th:data-hex="${v.colorHex()}">
      <input type="radio" name="variantId" th:value="${v.id()}" th:disabled="${v.stock() <= 0}" required>
      <span th:text="${v.size()}">38</span>
     </label>
    </div>
-   <input type="hidden" name="quantity" value="1">
-   <button class="pill buy">Add to bag</button>
+   <label>Quantity <input type="number" name="quantity" id="qty" value="1" min="1" max="10"></label>
+   <p class="price" id="total"></p>
+   <div class="row" style="justify-content:flex-start">
+    <button class="pill buy" th:formaction="@{/checkout/now}" th:disabled="${#lists.isEmpty(variants)}">Order now</button>
+    <button class="pill" th:disabled="${#lists.isEmpty(variants)}">Add to bag</button>
+   </div>
   </form>
  </section>
 </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
-<script>
-const f = document.querySelector('.photo');
-f.onpointermove = e => {
-  const r = f.getBoundingClientRect();
-  f.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 24 + 'deg');
-  f.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 14 + 'deg');
-};
-f.onpointerleave = () => f.removeAttribute('style');
+<script th:inline="none">
+ const sizes = [...document.querySelectorAll('.size')];
+ const colors = [...new Map(sizes.map(s => [s.dataset.color, s.dataset.hex])).entries()];
+ const box = document.getElementById('swatches');
+ const form = document.getElementById('options'), qty = document.getElementById('qty');
+
+ function pick(color) {
+  sizes.forEach(s => {
+   const on = s.dataset.color === color;
+   s.hidden = !on;
+   if (!on) s.querySelector('input').checked = false;
+  });
+  box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.title === color));
+  document.getElementById('pick').textContent = color;
+ }
+ colors.forEach(([name, hex]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'swatch'; b.title = name; b.style.background = hex || '#ccc';
+  b.onclick = () => pick(name);
+  box.append(b);
+ });
+ if (colors.length) pick(colors[0][0]);
+ box.hidden = colors.length < 2;
+
+ const total = () => document.getElementById('total').textContent =
+         'Total $' + (form.dataset.price * Math.max(1, qty.value || 1)).toFixed(2);
+ qty.oninput = total; total();
 </script>
 <script th:src="@{/js/shop.js}" defer></script>
 <script th:inline="none">

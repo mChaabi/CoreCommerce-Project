@@ -52,6 +52,12 @@ public class ProductApiController {
         return ResponseEntity.ok(productService.update(id, request));
     }
 
+    @PostMapping("/{id}/variants")
+    public ResponseEntity<List<ProductDtos.VariantResponse>> addVariants(
+            @PathVariable Long id, @Valid @RequestBody ProductDtos.VariantsRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(productService.addVariants(id, request.variants()));
+    }
+
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<Void> deactivate(@PathVariable Long id) {
         productService.deactivate(id);

@@ -1,8 +1,10 @@
 package OpenStore.OpenStore.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public final class ProductDtos {
 
@@ -58,6 +60,17 @@ public final class ProductDtos {
             Boolean active,
             Long categoryId,
             String categoryName
+    ) {}
+
+    public record VariantRequest(
+            @NotBlank @Size(max = 20) String size,
+            @NotBlank @Size(max = 40) String color,
+            @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Colour must look like #c19a6b") String colorHex,
+            @NotNull @Min(0) @Max(100000) Integer stock
+    ) {}
+
+    public record VariantsRequest(
+            @NotEmpty @Size(max = 100) List<@Valid VariantRequest> variants
     ) {}
 
     public record VariantResponse(Long id, Long productId, String size, String color, String colorHex, int stock) {}

@@ -2,6 +2,8 @@ package OpenStore.OpenStore.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Formula;
+
 import java.math.BigDecimal;
 
 @Entity
@@ -19,6 +21,10 @@ public class Product {
 
     @Column(nullable = false, unique = true, length = 60)
     private String sku;
+
+    // Read-only: total of all variants, NULL when the product has no variants yet
+    @Formula("(select sum(v.stock_qty) from product_variants v where v.product_id = id)")
+    private Integer variantStock;
 
     @Column(columnDefinition = "TEXT")
     private String description;

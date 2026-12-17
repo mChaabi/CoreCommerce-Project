@@ -34,13 +34,17 @@ public class ProductMapper {
 
     public ProductDtos.ProductResponse toResponse(Product product) {
         Category category = product.getCategory();
+        Integer stock = product.getVariantStock() != null
+                ? product.getVariantStock()
+                : product.getStockQty();
+
         return new ProductDtos.ProductResponse(
                 product.getId(),
                 product.getName(),
                 product.getSku(),
                 product.getDescription(),
                 product.getPrice(),
-                product.getStockQty(),
+                stock,
                 product.getImageUrl(),
                 product.getActive(),
                 category != null ? category.getId() : null,

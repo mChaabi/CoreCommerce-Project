@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -106,5 +107,21 @@ public class ProductService {
         return productRepository.findByActiveTrueOrderByNameAsc().stream()
                 .map(productMapper::toResponse)
                 .toList();
+    }
+
+    @Transactional
+    public List<ProductDtos.VariantResponse> addVariants(Long productId, List<ProductDtos.VariantRequest> requests) {
+        Product product = getProductEntity(productId);
+        List<ProductVariant> saved = new ArrayList<>();
+        for (ProductDtos.VariantRequest r : requests) {
+            String size = r.size().trim();
+            String color = r.color().trim();
+            ProductVariant variant = variantRepository.findByProduct_IdAndSizeAndColor(productId, size, color)
+                    .orElseGet(() -> ProductVariant.builder().product(product).size(size).color(color).build());
+            variant.setColorHex(r.colorHex());
+            variant.setStockQty(r.stock());
+            saved.add(variantRepository.save(variant));
+        }
+        return saved.stream().map(this::toVariant).toList();
     }
 }
