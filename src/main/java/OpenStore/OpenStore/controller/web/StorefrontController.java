@@ -75,13 +75,16 @@ public class StorefrontController {
 
     @GetMapping("/products/{id}")
     public String productDetailPage(@PathVariable Long id, Principal me, Model model) {
-        model.addAttribute("product", productService.findById(id));
-        model.addAttribute("variants", productService.findVariants(id));
-        model.addAttribute("reviewPanel", reviews.panel(id, me));
-        model.addAttribute("categories", categoryService.findAll());
+        var product = productService.findById(id);
         var variants = productService.findVariants(id);
+
+        model.addAttribute("product", product);
         model.addAttribute("variants", variants);
         model.addAttribute("hasSizes", variants.stream().anyMatch(ProductDtos.VariantResponse::hasSize));
+        model.addAttribute("reviewPanel", reviews.panel(id, me));
+        model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("related", productService.findRelated(id, product.categoryId()));
+
         return "product-detail"; // src/main/resources/templates/product-detail.html
     }
 }

@@ -288,3 +288,34 @@ h1 .heart{position:static;display:inline-grid;vertical-align:middle;margin-left:
 
 .trap{position:absolute;left:-9999px;opacity:0}
 .msg-body{white-space:pre-wrap;margin:12px 0}
+
+/* ===== product page ===== */
+.pd{max-width:1180px}
+.crumbs{margin-bottom:20px;font-size:.9rem;opacity:.75}.crumbs a:hover{text-decoration:underline}
+.pd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.pd-media{position:sticky;top:100px}
+.pd-info{display:grid;gap:18px}
+.pd-info h1{margin:0}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.rating{display:inline-flex;gap:8px;align-items:center}
+.price-row{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.stock{font-size:.9rem;font-weight:600;color:var(--brand)}.stock.low{color:#a32020}
+.lead{max-width:56ch}
+.pd-form{display:grid;gap:20px}
+.opt{display:grid;gap:10px}
+.opt-head{display:flex;gap:10px;align-items:baseline}.opt-head span{opacity:.7}.opt-head .note{color:#a32020;font-weight:600;opacity:1}
+.stepper{display:inline-flex;align-items:center;width:max-content;border:1px solid var(--soft);border-radius:99px;background:#fff}
+.stepper button{width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:1.3rem;cursor:pointer;transition:background .2s,transform .2s}
+.stepper button:hover{background:var(--soft)}.stepper button:active{transform:scale(.9)}
+.stepper input{width:48px;padding:0;border:0;background:none;text-align:center;font-weight:700;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.total{font-size:1.1rem}.total b{font-size:1.5rem;color:var(--brand)}
+.buy-row{display:flex;gap:12px;flex-wrap:wrap}
+.buy-row .pill{flex:1 1 180px;padding:16px 24px;font-size:1.05rem}
+.trust{display:flex;gap:8px 22px;flex-wrap:wrap;padding:0;list-style:none;font-size:.92rem}
+.trust li::before{content:'✓ ';color:var(--brand);font-weight:800}
+.buybar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 5vw;background:#fffe;backdrop-filter:blur(12px);border-top:1px solid var(--soft);translate:0 100%;transition:translate .4s cubic-bezier(.22,1,.36,1)}
+.buybar.show{translate:0 0}
+.bar-name{display:block;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7}
+body.has-bar .wa{bottom:88px}
+@media(max-width:900px){.pd-grid{grid-template-columns:1fr;gap:28px}.pd-media{position:static}.buybar{display:flex}}

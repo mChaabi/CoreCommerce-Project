@@ -32,6 +32,11 @@ public class ProductService {
                 .toList();
     }
 
+    public List<ProductDtos.ProductResponse> findRelated(Long productId, Long categoryId) {
+        return productRepository.findTop4ByActiveTrueAndCategory_IdAndIdNotOrderByIdDesc(categoryId, productId)
+                .stream().map(productMapper::toResponse).toList();
+    }
+
     public List<ProductDtos.ProductResponse> findAllForAdmin() {
         return productRepository.findAllWithCategory().stream().map(productMapper::toResponse).toList();
     }

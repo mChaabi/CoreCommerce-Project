@@ -63,4 +63,5 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     List<Product> findAllWithCategory();
 
     boolean existsByCategory_Id(Long categoryId);
+    List<Product> findTop4ByActiveTrueAndCategory_IdAndIdNotOrderByIdDesc(Long categoryId, Long id);
 }

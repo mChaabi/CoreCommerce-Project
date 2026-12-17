@@ -23,7 +23,7 @@
         setTimeout(() => e.target.style.transitionDelay = '', 1200);
         io.unobserve(e.target);
     }), { threshold: .12 });
-    document.querySelectorAll('main h1, .card, .box, .detail > *, .stage .info').forEach((el, i) => {
+    document.querySelectorAll('main h1, .card, .box, .order, .pd-media, .pd-info > *, .stage .info').forEach((el, i) => {
         el.classList.add('rv');
         el.style.transitionDelay = (i % 6) * 90 + 'ms';
         io.observe(el);
@@ -206,5 +206,3 @@ document.addEventListener('click', e => {
     location.href = app;
     setTimeout(() => { removeEventListener('blur', mark); if (!opened) window.open(web, '_blank', 'noopener'); }, 1500);
 });
-
-document.querySelectorAll('main h1, .card, .box, .order, .detail > *, .stage .info')
