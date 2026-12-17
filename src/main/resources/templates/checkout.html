@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Checkout - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main>
+ <h1>Checkout</h1>
+ <p class="error" th:text="${error}"></p>
+ <div class="checkout">
+  <section>
+   <form id="orderForm" class="box fields" th:if="${!#lists.isEmpty(addresses)}" th:action="@{/checkout/order}" method="post">
+    <h2>Deliver to</h2>
+    <label class="choice" th:each="a, s : ${addresses}">
+     <input type="radio" name="addressId" th:value="${a.id()}" th:checked="${s.first}">
+     <span th:text="${a.fullName()} + ', ' + ${a.street()} + ', ' + ${a.city()} + ' · ' + ${a.phone()}"></span>
+    </label>
+   </form>
+
+   <details class="box" th:open="${#lists.isEmpty(addresses)}">
+    <summary><strong>+ Add a new address</strong></summary>
+    <form class="fields" th:action="@{/checkout/address}" method="post">
+     <input name="fullName" placeholder="Full name" required>
+     <input name="phone" placeholder="Phone" required>
+     <input name="street" placeholder="Street" required>
+     <input name="city" placeholder="City" required>
+     <input name="postalCode" placeholder="Postal code">
+     <input name="country" value="Morocco" required>
+     <input type="hidden" name="isDefault" value="false">
+     <button class="pill">Save address</button>
+    </form>
+   </details>
+  </section>
+
+  <aside class="box">
+   <h2>Your order</h2>
+   <p class="row between" th:each="l : ${lines}">
+    <span th:text="${l.p().name()} + ' (' + ${l.v().color()} + ', ' + ${l.v().size()} + ') x ' + ${l.qty()}"></span>
+    <b th:text="'$' + ${#numbers.formatDecimal(l.total(), 1, 2)}"></b>
+   </p>
+   <p class="row between"><span>Total, pay on delivery</span>
+    <span class="price" th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></span></p>
+   <button class="pill buy" form="orderForm" th:disabled="${#lists.isEmpty(addresses)}">Place order</button>
+  </aside>
+ </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/shop.js}" defer></script>
+</body>
+</html>

@@ -45,4 +45,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             WHERE p.id = :productId
             """)
     int incrementStock(@Param("productId") Long productId, @Param("qty") int qty);
+
+    List<Product> findByActiveTrueOrderByNameAsc();
 }

@@ -1,0 +1,8 @@
+<footer th:fragment="footer" class="foot" xmlns:th="http://www.thymeleaf.org">
+    <div class="cols">
+        <div><a class="brand" th:href="@{/}">Veloura</a><p>Bags, boots and sneakers for women.</p></div>
+        <div><h4>Shop</h4><a th:each="c : ${navCategories}" th:href="@{/(category=${c.slug()})}" th:text="${c.name()}">Boots</a></div>
+        <div><h4>Help</h4><a th:href="@{/orders}">My orders</a><a th:href="@{/cart}">Bag</a><a th:href="@{/#about}" data-about>About</a></div>
+    </div>
+    <small>&copy; 2027 Veloura. Pay on delivery.</small>
+</footer>

@@ -1,0 +1,38 @@
+<header th:fragment="navbar" class="nav" xmlns:th="http://www.thymeleaf.org">
+    <a class="brand" th:href="@{/}">Veloura</a>
+
+    <select class="cat-select" aria-label="Category" onchange="location.href=this.value">
+        <option th:value="@{/}">All categories</option>
+        <option th:each="c : ${navCategories}" th:value="@{/(category=${c.slug()})}" th:text="${c.name()}"
+                th:selected="${selectedCategory == c.slug()}">Boots</option>
+    </select>
+
+    <form class="search" th:action="@{/}">
+        <input name="q" type="search" placeholder="Search products" th:value="${searchQuery}">
+    </form>
+
+    <nav>
+        <a class="pill" th:href="@{/#about}" data-about>About</a>
+        <button type="button" class="pill" data-open="contact">Contact</button>
+        <a class="pill" th:href="@{/orders}">My orders</a>
+        <a class="pill" id="bagBtn" th:href="@{/cart}">Bag <b class="badge" id="bagCount" th:text="${bagCount}">0</b></a>
+        <a class="pill buy" th:unless="${loggedIn}" th:href="@{/login}">Sign in</a>
+        <form th:if="${loggedIn}" th:action="@{/logout}" method="post"><button class="pill">Sign out</button></form>
+    </nav>
+
+    <p class="toast" th:if="${sent}" th:text="${sent}"></p>
+
+    <dialog id="contact">
+        <form class="fields" th:action="@{/contact}" method="post" style="max-width:none">
+            <h2>Contact us</h2>
+            <input name="name" placeholder="Your name" required maxlength="100">
+            <input name="email" type="email" placeholder="Your email" required maxlength="150">
+            <textarea name="message" placeholder="Your message" required maxlength="2000"></textarea>
+            <button class="pill buy">Send</button>
+        </form>
+    </dialog>
+    <script>
+        document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => document.getElementById(b.dataset.open).showModal());
+        document.querySelectorAll('dialog').forEach(d => d.onclick = e => { if (e.target === d) d.close(); });
+    </script>
+</header>

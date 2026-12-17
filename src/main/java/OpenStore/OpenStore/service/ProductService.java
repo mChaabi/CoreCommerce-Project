@@ -3,10 +3,12 @@ package OpenStore.OpenStore.service;
 import OpenStore.OpenStore.dto.ProductDtos;
 import OpenStore.OpenStore.entity.Category;
 import OpenStore.OpenStore.entity.Product;
+import OpenStore.OpenStore.entity.ProductVariant;
 import OpenStore.OpenStore.exception.DuplicateResourceException;
 import OpenStore.OpenStore.exception.ResourceNotFoundException;
 import OpenStore.OpenStore.mapper.ProductMapper;
 import OpenStore.OpenStore.repository.ProductRepository;
+import OpenStore.OpenStore.repository.ProductVariantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryService categoryService;
     private final ProductMapper productMapper;
+    private final ProductVariantRepository variantRepository;
 
     public List<ProductDtos.ProductResponse> findActiveByCategorySlug(String slug) {
         return productRepository.findByActiveTrueAndCategory_SlugOrderByNameAsc(slug).stream()
@@ -83,5 +86,25 @@ public class ProductService {
     public Product getProductEntity(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "id", id));
+    }
+
+    public List<ProductDtos.VariantResponse> findVariants(Long productId) {
+        return variantRepository.findByProduct_IdOrderByIdAsc(productId).stream().map(this::toVariant).toList();
+    }
+
+    public ProductDtos.VariantResponse findVariant(Long id) {
+        return variantRepository.findById(id).map(this::toVariant)
+                .orElseThrow(() -> new ResourceNotFoundException("Variant", "id", id));
+    }
+
+    private ProductDtos.VariantResponse toVariant(ProductVariant v) {
+        return new ProductDtos.VariantResponse(v.getId(), v.getProduct().getId(), v.getSize(),
+                v.getColor(), v.getColorHex(), v.getStockQty());
+    }
+
+    public List<ProductDtos.ProductResponse> findAllActive() {
+        return productRepository.findByActiveTrueOrderByNameAsc().stream()
+                .map(productMapper::toResponse)
+                .toList();
     }
 }

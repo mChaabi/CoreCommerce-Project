@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main>
+<h1>All products</h1>
+<div class="grid">
+ <a class="card" th:each="p : ${products}" th:href="@{/products/{id}(id=${p.id()})}">
+  <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
+  <small th:text="${p.categoryName()}"></small><strong th:text="${p.name()}"></strong>
+  <div class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></div>
+ </a>
+</div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/shop.js}" defer></script>
+</body></html>

@@ -59,4 +59,6 @@ public final class ProductDtos {
             Long categoryId,
             String categoryName
     ) {}
+
+    public record VariantResponse(Long id, Long productId, String size, String color, String colorHex, int stock) {}
 }

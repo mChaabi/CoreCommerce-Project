@@ -1,809 +1,186 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OpenStore — Discover Quality Products</title>
-    <style>
-        :root {
-            --bg: #070b14;
-            --surface: rgba(17, 24, 39, 0.78);
-            --surface-elevated: rgba(24, 34, 54, 0.92);
-            --border: rgba(148, 163, 184, 0.16);
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --accent: #38bdf8;
-            --accent-2: #818cf8;
-            --success: #34d399;
-            --warning: #fbbf24;
-            --danger: #f87171;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background:
-                    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
-                    radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.14), transparent 45%),
-                    var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
-            line-height: 1.5;
-        }
-
-        /* Subtle animated 3D grid backdrop */
-        .bg-grid-3d {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            perspective: 900px;
-            z-index: 0;
-            opacity: 0.35;
-        }
-
-        .bg-grid-plane {
-            position: absolute;
-            inset: -35%;
-            background-image:
-                    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-            background-size: 56px 56px;
-            transform: rotateX(62deg) translateY(-10%);
-            animation: gridDrift 18s linear infinite;
-        }
-
-        @keyframes gridDrift {
-            0% { transform: rotateX(62deg) translateY(0px); }
-            100% { transform: rotateX(62deg) translateY(56px); }
-        }
-
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 24px 64px;
-        }
-
-        /* Top Navigation */
-        .navbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 20px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: var(--text);
-            font-weight: 800;
-            font-size: 1.25rem;
-            letter-spacing: -0.02em;
-        }
-
-        .brand-cube {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
-            transform: rotateY(-18deg) rotateX(14deg);
-            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .brand:hover .brand-cube {
-            transform: rotateY(162deg) rotateX(14deg) scale(1.06);
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .nav-btn {
-            text-decoration: none;
-            color: var(--text);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 9px 15px;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-        }
-
-        .nav-btn:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent);
-            background: var(--surface-elevated);
-        }
-
-        .nav-btn.primary {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #050811;
-            font-weight: 700;
-            border: none;
-        }
-
-        /* Hero + Interactive 3D Stage */
-        .hero {
-            display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 36px;
-            align-items: center;
-            padding: 44px 0 36px;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            color: var(--accent);
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-bottom: 16px;
-            animation: fadeUp 0.6s ease both;
-        }
-
-        .hero h1 {
-            font-size: clamp(2.1rem, 4vw, 3.35rem);
-            line-height: 1.12;
-            letter-spacing: -0.03em;
-            margin-bottom: 16px;
-            animation: fadeUp 0.75s ease both;
-        }
-
-        .hero h1 span {
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero p {
-            color: var(--muted);
-            font-size: 1.02rem;
-            max-width: 560px;
-            margin-bottom: 24px;
-            animation: fadeUp 0.9s ease both;
-        }
-
-        /* Search Bar */
-        .search-form {
-            display: flex;
-            gap: 10px;
-            max-width: 540px;
-            animation: fadeUp 1s ease both;
-        }
-
-        .search-input {
-            flex: 1;
-            padding: 13px 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .search-input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
-        }
-
-        /* 3D Showcase Cube Stage */
-        .stage-3d-wrapper {
-            perspective: 1100px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 310px;
-        }
-
-        .cube-stage {
-            width: 190px;
-            height: 190px;
-            position: relative;
-            transform-style: preserve-3d;
-            transform: rotateX(-20deg) rotateY(32deg);
-            animation: floatCube 7s ease-in-out infinite;
-            cursor: grab;
-        }
-
-        .cube-stage:active {
-            cursor: grabbing;
-        }
-
-        @keyframes floatCube {
-            0%, 100% {
-                transform: rotateX(-20deg) rotateY(28deg) translateY(0px);
-            }
-            50% {
-                transform: rotateX(-14deg) rotateY(64deg) translateY(-12px);
-            }
-        }
-
-        .cube-face {
-            position: absolute;
-            width: 190px;
-            height: 190px;
-            border-radius: 22px;
-            background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(17, 24, 39, 0.92));
-            border: 1px solid rgba(125, 211, 252, 0.35);
-            backdrop-filter: blur(10px);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 18px;
-            box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.12);
-            backface-visibility: visible;
-        }
-
-        .cube-face .tag {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--accent);
-            font-weight: 700;
-        }
-
-        .cube-face .face-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-        }
-
-        .cube-face .face-sub {
-            font-size: 0.8rem;
-            color: var(--muted);
-        }
-
-        .face-front  { transform: translateZ(95px); }
-        .face-back   { transform: rotateY(180deg) translateZ(95px); }
-        .face-right  { transform: rotateY(90deg) translateZ(95px); }
-        .face-left   { transform: rotateY(-90deg) translateZ(95px); }
-        .face-top    { transform: rotateX(90deg) translateZ(95px); }
-        .face-bottom { transform: rotateX(-90deg) translateZ(95px); }
-
-        /* Category Filter Pills */
-        .categories-bar {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 12px 0 32px;
-        }
-
-        .cat-pill {
-            text-decoration: none;
-            color: var(--muted);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 8px 16px;
-            border-radius: 999px;
-            font-size: 0.88rem;
-            font-weight: 500;
-            transition: all 0.25s ease;
-        }
-
-        .cat-pill:hover,
-        .cat-pill.active {
-            color: #050811;
-            background: var(--accent);
-            border-color: var(--accent);
-            font-weight: 600;
-            transform: translateY(-2px);
-        }
-
-        /* Section Header */
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            margin-bottom: 22px;
-        }
-
-        .section-header h2 {
-            font-size: 1.4rem;
-            letter-spacing: -0.02em;
-        }
-
-        .section-count {
-            color: var(--muted);
-            font-size: 0.9rem;
-        }
-
-        /* 3D Product Grid */
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-            gap: 24px;
-        }
-
-        .card-3d-wrap {
-            perspective: 1000px;
-            animation: fadeUp 0.65s ease both;
-        }
-
-        .product-card-3d {
-            position: relative;
-            height: 100%;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transform-style: preserve-3d;
-            transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
-            overflow: hidden;
-        }
-
-        .product-card-3d::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(
-                    260px circle at var(--mx, 50%) var(--my, 50%),
-                    rgba(56, 189, 248, 0.18),
-                    transparent 65%
-            );
-            opacity: 0;
-            transition: opacity 0.25s ease;
-            pointer-events: none;
-        }
-
-        .product-card-3d:hover::before {
-            opacity: 1;
-        }
-
-        .product-card-3d:hover {
-            border-color: rgba(125, 211, 252, 0.45);
-            box-shadow: 0 24px 45px rgba(2, 6, 23, 0.72);
-        }
-
-        .product-media {
-            position: relative;
-            height: 185px;
-            border-radius: 14px;
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 16px;
-            overflow: hidden;
-            transform: translateZ(24px);
-        }
-
-        .product-media img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .product-card-3d:hover .product-media img {
-            transform: scale(1.07);
-        }
-
-        .product-placeholder {
-            font-size: 1.6rem;
-            font-weight: 800;
-            color: rgba(148, 163, 184, 0.35);
-            letter-spacing: 0.08em;
-        }
-
-        .product-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-            transform: translateZ(14px);
-        }
-
-        .category-label {
-            font-size: 0.76rem;
-            font-weight: 600;
-            color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .stock-badge {
-            font-size: 0.74rem;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-weight: 600;
-        }
-
-        .stock-ok {
-            background: rgba(52, 211, 153, 0.14);
-            color: var(--success);
-        }
-
-        .stock-low {
-            background: rgba(251, 191, 36, 0.14);
-            color: var(--warning);
-        }
-
-        .stock-out {
-            background: rgba(248, 113, 113, 0.14);
-            color: var(--danger);
-        }
-
-        .product-title {
-            font-size: 1.08rem;
-            font-weight: 700;
-            margin-bottom: 6px;
-            transform: translateZ(18px);
-        }
-
-        .product-desc {
-            font-size: 0.86rem;
-            color: var(--muted);
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            margin-bottom: 16px;
-            transform: translateZ(10px);
-        }
-
-        .product-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-            transform: translateZ(20px);
-        }
-
-        .price {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .card-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn-sm {
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            transition: transform 0.2s ease, opacity 0.2s ease;
-        }
-
-        .btn-sm:hover {
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        .btn-cart {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #050811;
-        }
-
-        .btn-cart:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .empty-state {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 56px 24px;
-            background: var(--surface);
-            border: 1px dashed var(--border);
-            border-radius: 20px;
-            color: var(--muted);
-        }
-
-        @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @media (max-width: 900px) {
-            .hero {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-            .hero p, .search-form {
-                margin-left: auto;
-                margin-right: auto;
-            }
-            .section-header {
-                flex-direction: column;
-                gap: 6px;
-            }
-        }
-    </style>
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
 <body>
-<div class="bg-grid-3d">
-    <div class="bg-grid-plane"></div>
-</div>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
 
-<div class="container">
-    <!-- Navigation -->
-    <header class="navbar">
-        <a th:href="@{/}" class="brand">
-            <span class="brand-cube"></span>
-            <span>OpenStore</span>
-        </a>
-
-        <nav class="nav-links">
-            <a th:href="@{/}" class="nav-btn">Shop</a>
-            <a th:href="@{/cart}" class="nav-btn">My Cart</a>
-            <a th:href="@{/admin/products}" class="nav-btn primary">Manage Store</a>
-        </nav>
-    </header>
-
-    <!-- Hero Section + 3D Cube Showcase -->
-    <section class="hero">
-        <div>
-            <div class="hero-badge">New Arrivals &bull; Fast Delivery &amp; Easy Checkout</div>
-            <h1>Everyday Essentials, <span>Built to Last</span></h1>
-            <p>
-                Browse handpicked items across every category, check live availability in seconds,
-                and enjoy a smooth shopping experience from cart to doorstep.
-            </p>
-
-            <form class="search-form" th:action="@{/}" method="get">
-                <input
-                        type="text"
-                        name="q"
-                        class="search-input"
-                        placeholder="What are you looking for today?"
-                        th:value="${searchQuery}"
-                />
-                <button type="submit" class="nav-btn primary">Search</button>
-            </form>
-        </div>
-
-        <div class="stage-3d-wrapper" title="Drag to spin">
-            <div class="cube-stage" id="heroCube">
-                <div class="cube-face face-front">
-                    <span class="tag">OpenStore</span>
-                    <div class="face-title">Live Availability</div>
-                    <div class="face-sub">Updated as items sell</div>
-                </div>
-                <div class="cube-face face-back">
-                    <span class="tag">Delivery</span>
-                    <div class="face-title">Saved Addresses</div>
-                    <div class="face-sub">Home, work, or gift spots</div>
-                </div>
-                <div class="cube-face face-right">
-                    <span class="tag">Payment</span>
-                    <div class="face-title">Flexible Options</div>
-                    <div class="face-sub">Pay by card or on delivery</div>
-                </div>
-                <div class="cube-face face-left">
-                    <span class="tag">Collections</span>
-                    <div class="face-title">Curated Picks</div>
-                    <div class="face-sub">Filter by category anytime</div>
-                </div>
-                <div class="cube-face face-top">
-                    <span class="tag">Promise</span>
-                    <div class="face-title">Simple Checkout</div>
-                    <div class="face-sub">Clear prices, zero surprises</div>
-                </div>
-                <div class="cube-face face-bottom">
-                    <span class="tag">Experience</span>
-                    <div class="face-title">Interactive View</div>
-                    <div class="face-sub">Tilt cards &amp; explore</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Categories -->
-    <div class="categories-bar">
-        <a
-                th:href="@{/}"
-                class="cat-pill"
-                th:classappend="${selectedCategory == null or #strings.isEmpty(selectedCategory)} ? 'active' : ''"
-        >
-            All Items
-        </a>
-
-        <a
-                th:each="cat : ${categories}"
-                th:href="@{/(category=${cat.slug()})}"
-                th:text="${cat.name()}"
-                class="cat-pill"
-                th:classappend="${selectedCategory != null and selectedCategory == cat.slug()} ? 'active' : ''"
-        >
-            Category
-        </a>
+<section class="hero" id="hero" th:unless="${#lists.isEmpty(products)}">
+    <div class="badge-tl px" style="--d:8">
+        <span class="hex" id="pNum">01</span>
+        <div><small>Collection</small><strong th:text="${selectedCategory != null} ? ${selectedCategory} : 'All categories'">All</strong></div>
     </div>
 
-    <!-- Products Grid -->
-    <section>
-        <div class="section-header">
-            <h2 th:text="${selectedCategory != null and !#strings.isEmpty(selectedCategory)} ? 'Collection: ' + ${selectedCategory} : 'Popular Picks'">
-                Popular Picks
-            </h2>
-            <span class="section-count" th:text="${#lists.size(products)} + ' products'">0 products</span>
+    <aside class="panel px" style="--d:8">
+        <h2 id="pCat">BOOTS</h2>
+        <strong id="pName"></strong>
+        <div class="fact"><span class="hex">$</span><div><b id="pPrice"></b><small>Price</small></div></div>
+        <div class="fact"><span class="hex">#</span><div><b id="pStock"></b><small>Stock</small></div></div>
+        <div class="fact"><span class="hex">ID</span><div><b id="pSku"></b><small>Reference</small></div></div>
+    </aside>
+
+    <div class="mid">
+        <div class="giant px" id="giant" style="--d:14" aria-hidden="true"></div>
+        <div class="float"><div class="frame" id="frame"><img id="heroImg" alt=""></div></div>
+    </div>
+
+    <div class="sel">
+        <button class="arrow" id="prev" aria-label="Previous">‹</button>
+        <div class="rail" id="rail"><div class="track" id="track">
+            <span class="pill-sel" id="pillSel"></span>
+            <button type="button" class="thumb" th:each="p, s : ${products}" th:if="${s.index < 12}" th:aria-label="${p.name()}"
+                    th:data-id="${p.id()}" th:data-name="${p.name()}" th:data-cat="${p.categoryName()}"
+                    th:data-price="${#numbers.formatDecimal(p.price(),1,2)}" th:data-stock="${p.stockQty()}"
+                    th:data-sku="${p.sku()}" th:data-desc="${p.description()}" th:data-img="${p.imageUrl()}">
+                <img th:src="${p.imageUrl()}" alt="">
+            </button>
+        </div></div>
+        <button class="arrow" id="next" aria-label="Next">›</button>
+    </div>
+
+    <div class="bottom">
+        <p class="desc px" id="pDesc" style="--d:6"></p>
+        <div class="actions px" style="--d:6">
+            <a class="act" id="pLink"><b class="key">X</b> Details</a>
+            <form id="addForm" th:action="@{/cart/add}" method="post">
+                <input type="hidden" name="productId" id="pId"><input type="hidden" name="quantity" value="1">
+                <button type="button" class="act" id="buyBtn"><b class="key">B</b> <span id="buyText">Add to bag</span></button>
+            </form>
         </div>
+    </div>
+</section>
 
-        <div class="product-grid">
-            <div class="card-3d-wrap" th:each="product : ${products}">
-                <article class="product-card-3d" data-tilt-card>
-                    <div>
-                        <div class="product-media">
-                            <img
-                                    th:if="${product.imageUrl() != null and !#strings.isEmpty(product.imageUrl())}"
-                                    th:src="${product.imageUrl()}"
-                                    th:alt="${product.name()}"
-                            />
-                            <span
-                                    th:if="${product.imageUrl() == null or #strings.isEmpty(product.imageUrl())}"
-                                    class="product-placeholder"
-                                    th:text="${product.name()}"
-                            >
-                                    Item
-                                </span>
-                        </div>
+<main th:if="${#lists.isEmpty(products)}"><h1>Nothing found</h1><p>Try another word or category.</p></main>
 
-                        <div class="product-meta">
-                            <span class="category-label" th:text="${product.categoryName()}">Category</span>
+<section class="sec" id="shop">
+    <h2 th:text="${#lists.size(products)} + ' products'">Products</h2>
+    <div class="grid">
+        <a class="card" th:each="p : ${products}" th:href="@{/products/{id}(id=${p.id()})}">
+            <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
+            <small th:text="${p.categoryName()}"></small><strong th:text="${p.name()}"></strong>
+            <div class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(),1,2)}"></div>
+        </a>
+    </div>
+</section>
 
-                            <span
-                                    class="stock-badge stock-out"
-                                    th:if="${product.stockQty() <= 0}"
-                            >
-                                    Sold Out
-                                </span>
-                            <span
-                                    class="stock-badge stock-low"
-                                    th:if="${product.stockQty() > 0 and product.stockQty() <= 5}"
-                                    th:text="'Hurry, ' + ${product.stockQty()} + ' left'"
-                            >
-                                    Few Left
-                                </span>
-                            <span
-                                    class="stock-badge stock-ok"
-                                    th:if="${product.stockQty() > 5}"
-                                    th:text="'Available'"
-                            >
-                                    Available
-                                </span>
-                        </div>
+<section class="sec" id="about">
+    <h2>About Veloura</h2>
+    <p>Veloura is a women's boutique for bags, boots and sneakers. Replace this text with your own story.</p>
+    <div class="values">
+        <div class="box"><strong>Chosen with care</strong><p>Every piece is checked before it is listed.</p></div>
+        <div class="box"><strong>Pay on delivery</strong><p>Pay when your order arrives.</p></div>
+        <div class="box"><strong>Easy contact</strong><p>Use the Contact button any time.</p></div>
+    </div>
+</section>
 
-                        <h3 class="product-title" th:text="${product.name()}">Product Name</h3>
-                        <p class="product-desc" th:text="${product.description()}">Quality item description.</p>
-                    </div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/shop.js}" defer></script>
+<script th:inline="none">
+    const $ = id => document.getElementById(id);
+    const hero = $('hero');
+    if (hero) {
+        const thumbs = [...document.querySelectorAll('.thumb')], track = $('track'), rail = $('rail'), pill = $('pillSel');
+        const giant = $('giant'), frame = $('frame'), img = $('heroImg');
+        rail.style.width = (Math.min(thumbs.length, 7) * 92 + 18) + 'px';
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // [top, light band, text, dark fill]; the page re-themes with each product
+        const themes = [['#9fb8a8','#e6efe8','#14301f','#14301f'], ['#d2a47a','#f4dec4','#3b2416','#3b2416'],
+            ['#e08a62','#fbd0b0','#2a1a14','#3a1d0e'], ['#9aa8bd','#e2e8f1','#1e2a44','#1e2a44'],
+            ['#bfaf78','#efe6c6','#33300f','#33300f'], ['#22305e','#3e5191','#f4efe2','#1d2c5a']];
+        let i = 0, busy = false, queued = null, auto = null;
 
-                    <div class="product-footer">
-                        <span class="price" th:text="'$' + ${#numbers.formatDecimal(product.price(), 1, 2)}">$0.00</span>
-
-                        <div class="card-actions">
-                            <a th:href="@{/products/{id}(id=${product.id()})}" class="btn-sm btn-outline">View</a>
-                            <form th:action="@{/cart/add}" method="post">
-                                <input type="hidden" name="productId" th:value="${product.id()}" />
-                                <input type="hidden" name="quantity" value="1" />
-                                <button
-                                        type="submit"
-                                        class="btn-sm btn-cart"
-                                        th:disabled="${product.stockQty() <= 0}"
-                                >
-                                    Add to Bag
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </article>
-            </div>
-
-            <div class="empty-state" th:if="${#lists.isEmpty(products)}">
-                No products found for your search or filter. Try another keyword or browse all items.
-            </div>
-        </div>
-    </section>
-</div>
-
-<script>
-    // 1. Pointer 3D tilt & spotlight on product cards
-    document.querySelectorAll("[data-tilt-card]").forEach((card) => {
-        const maxTilt = 9;
-
-        card.addEventListener("mousemove", (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            const px = (x / rect.width) - 0.5;
-            const py = (y / rect.height) - 0.5;
-
-            const rotateY = px * maxTilt * 2;
-            const rotateX = -py * maxTilt * 2;
-
-            card.style.setProperty("--mx", `${x}px`);
-            card.style.setProperty("--my", `${y}px`);
-            card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-        });
-
-        card.addEventListener("mouseleave", () => {
-            card.style.transform = "rotateX(0deg) rotateY(0deg)";
-            card.style.setProperty("--mx", "50%");
-            card.style.setProperty("--my", "50%");
-        });
-    });
-
-    // 2. Drag-to-rotate 3D showcase cube in the hero section
-    const cube = document.getElementById("heroCube");
-    if (cube) {
-        let isDragging = false;
-        let startX = 0;
-        let startY = 0;
-        let rotX = -20;
-        let rotY = 32;
-
-        cube.addEventListener("pointerdown", (e) => {
-            isDragging = true;
-            cube.style.animation = "none";
-            startX = e.clientX;
-            startY = e.clientY;
-            cube.setPointerCapture(e.pointerId);
-        });
-
-        cube.addEventListener("pointermove", (e) => {
-            if (!isDragging) return;
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-            rotY += dx * 0.55;
-            rotX -= dy * 0.55;
-            startX = e.clientX;
-            startY = e.clientY;
-            cube.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-        });
-
-        const stopDrag = () => {
-            if (!isDragging) return;
-            isDragging = false;
+        const anim = (el, kf, o) => {
+            if (still) return Promise.resolve();
+            el.getAnimations().forEach(a => a.cancel());
+            return el.animate(kf, { fill: 'both', ...o }).finished;
         };
+        const letters = () => [...giant.querySelectorAll('.ch')];
+        const raise = () => Promise.all(letters().map((c, k) => anim(c, [{ translate: '0 105%' }, { translate: '0 0' }],
+            { duration: 820, delay: k * 34, easing: 'cubic-bezier(.16,1,.3,1)' })));
 
-        cube.addEventListener("pointerup", stopDrag);
-        cube.addEventListener("pointercancel", stopDrag);
+        function setGiant(name) {
+            const words = name.split(' ').slice(0, 2);
+            giant.innerHTML = words.map(w => '<span class="w">' + [...w].map(c => `<span class="ch">${c.replace('<', '')}</span>`).join('') + '</span>').join('<span class="gap"></span>');
+            giant.style.fontSize = '';
+            const k = Math.min(1, hero.clientWidth * .92 / giant.scrollWidth);
+            if (k < 1) giant.style.fontSize = parseFloat(getComputedStyle(giant).fontSize) * k + 'px';
+        }
+        function slideRail() {
+            const t = thumbs[i], view = rail.clientWidth - 36, c = t.offsetLeft + t.offsetWidth / 2;
+            track.style.translate = -Math.max(0, Math.min(c - view / 2, track.scrollWidth - view)) + 'px 0';
+            pill.style.translate = (c - pill.offsetWidth / 2) + 'px 0';
+        }
+        function show(d) {
+            img.src = d.img || ''; img.alt = d.name;
+            $('pNum').textContent = String(i + 1).padStart(2, '0');
+            $('pCat').textContent = d.cat.toUpperCase(); $('pName').textContent = d.name;
+            $('pPrice').textContent = '$' + d.price; $('pStock').textContent = +d.stock > 0 ? d.stock + ' left' : 'Sold out';
+            $('pSku').textContent = d.sku; $('pDesc').textContent = d.desc;
+            $('pId').value = d.id; $('pLink').href = '/products/' + d.id;
+            $('buyBtn').disabled = +d.stock <= 0;
+            $('buyText').textContent = +d.stock > 0 ? 'Add to bag $' + d.price : 'Sold out';
+            setGiant(d.name);
+        }
+        async function go(n, dir = 1) {
+            n = (n + thumbs.length) % thumbs.length;
+            if (busy) { queued = [n, dir]; return; }
+            busy = true; i = n;
+            themes[n % themes.length].forEach((v, k) => hero.style.setProperty(['--a', '--b', '--ink', '--esp'][k], v));
+            thumbs.forEach((b, k) => b.classList.toggle('on', k === n));
+            slideRail();
+            await Promise.all([
+                anim(frame, [{ opacity: 1, translate: '0 0', rotate: '0deg' }, { opacity: 0, translate: `${-dir * 34}% 0`, rotate: `${-dir * 7}deg` }], { duration: 380, easing: 'ease-in-out' }),
+                ...letters().map((c, k) => anim(c, [{ translate: '0 0' }, { translate: '0 105%' }], { duration: 320, delay: k * 16, easing: 'cubic-bezier(.5,0,.75,0)' }))]);
+            show(thumbs[n].dataset);
+            await img.decode().catch(() => {});
+            await Promise.all([
+                anim(frame, [{ opacity: 0, translate: `${dir * 34}% 0`, rotate: `${dir * 7}deg` }, { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 820, easing: 'cubic-bezier(.22,1,.36,1)' }),
+                raise()]);
+            busy = false;
+            if (queued) { const [q, qd] = queued; queued = null; go(q, qd); }
+        }
+        const step = d => { stop(); go(i + d, d); };
+        const stop = () => { clearInterval(auto); auto = null; };
+
+        async function addToBag() {
+            if ($('buyBtn').disabled) return;
+            stop();
+            const f = $('addForm');
+            fetch(f.action, { method: 'POST', body: new URLSearchParams(new FormData(f)), redirect: 'manual' });
+            if (!still) {   // the photo flies into the Bag button
+                const s = frame.getBoundingClientRect(), e = $('bagBtn').getBoundingClientRect();
+                const fl = frame.cloneNode(true);
+                Object.assign(fl.style, { position: 'fixed', left: s.left + 'px', top: s.top + 'px', width: s.width + 'px', height: s.height + 'px', zIndex: 99, pointerEvents: 'none' });
+                document.body.append(fl);
+                const ex = e.left + e.width / 2 - s.left - s.width / 2, ey = e.top + e.height / 2 - s.top - s.height / 2;
+                const cx = ex / 2 + ex * .1, cy = Math.min(0, ey) - 160;
+                const kf = Array.from({ length: 17 }, (_, k) => { const t = k / 16, u = 1 - t;
+                    return { translate: `${2 * u * t * cx + t * t * ex}px ${2 * u * t * cy + t * t * ey}px`, scale: 1 - .9 * t, rotate: `${-18 * t}deg`, opacity: t > .92 ? 0 : 1 }; });
+                await fl.animate(kf, { duration: 950, easing: 'cubic-bezier(.45,0,.35,1)' }).finished;
+                fl.remove();
+            }
+            const b = $('bagCount'); b.textContent = +b.textContent + 1;
+            b.animate([{ scale: 0 }, { scale: 1.35 }, { scale: 1 }], { duration: 480 });
+        }
+
+        thumbs.forEach((t, k) => t.onclick = () => { stop(); go(k, k > i ? 1 : -1); });
+        $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+        $('buyBtn').onclick = addToBag;
+        addEventListener('keydown', e => {
+            if (e.target.matches('input,textarea,select')) return;
+            if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1);
+            if (e.key.toLowerCase() === 'b') addToBag();
+        });
+        let x0 = 0;
+        hero.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+        hero.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });
+        if (!still && matchMedia('(pointer:fine)').matches) {   // mouse parallax and tilt
+            hero.onpointermove = e => { const r = hero.getBoundingClientRect();
+                hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5) * 2);
+                hero.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5) * 2); };
+            hero.onpointerleave = () => { hero.style.setProperty('--mx', 0); hero.style.setProperty('--my', 0); };
+        }
+        document.fonts.ready.then(() => { go(0); if (!still) auto = setInterval(() => go(i + 1), 4200); });
     }
 </script>
 </body>

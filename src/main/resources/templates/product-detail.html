@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main>
+<div class="detail">
+ <div class="photo"><img th:src="${product.imageUrl()}" th:alt="${product.name()}"></div>
+ <section>
+  <small th:text="${product.categoryName()}"></small>
+  <h1 th:text="${product.name()}"></h1>
+  <div class="price" th:text="'$' + ${#numbers.formatDecimal(product.price(), 1, 2)}"></div>
+  <p th:text="${product.description()}"></p>
+  <p th:text="${product.stockQty() > 0} ? ${product.stockQty()} + ' in stock' : 'Sold out'"></p>
+  <form class="fields" id="options" th:action="@{/cart/add}" method="post">
+   <div class="swatches" id="swatches"></div>
+   <p class="cat" id="pick"></p>
+   <div class="sizes">
+    <label class="size" th:each="v : ${variants}" th:data-color="${v.color()}" th:data-hex="${v.colorHex()}">
+     <input type="radio" name="variantId" th:value="${v.id()}" th:disabled="${v.stock() <= 0}" required>
+     <span th:text="${v.size()}">38</span>
+    </label>
+   </div>
+   <input type="hidden" name="quantity" value="1">
+   <button class="pill buy">Add to bag</button>
+  </form>
+ </section>
+</div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script>
+const f = document.querySelector('.photo');
+f.onpointermove = e => {
+  const r = f.getBoundingClientRect();
+  f.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 24 + 'deg');
+  f.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 14 + 'deg');
+};
+f.onpointerleave = () => f.removeAttribute('style');
+</script>
+<script th:src="@{/js/shop.js}" defer></script>
+<script th:inline="none">
+ const sizes = [...document.querySelectorAll('.size')];
+ const colors = [...new Map(sizes.map(s => [s.dataset.color, s.dataset.hex])).entries()];
+ const box = document.getElementById('swatches');
+
+ function pick(color) {
+  sizes.forEach(s => {
+   const on = s.dataset.color === color;
+   s.hidden = !on;
+   if (!on) s.querySelector('input').checked = false;
+  });
+  box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.title === color));
+  if (colors.length > 1) document.getElementById('pick').textContent = color;
+ }
+
+ colors.forEach(([name, hex]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'swatch'; b.title = name;
+  b.style.background = hex || '#ccc';
+  b.onclick = () => pick(name);
+  box.append(b);
+ });
+ if (colors.length) pick(colors[0][0]);
+ box.hidden = colors.length < 2;
+</script>
+</body></html>

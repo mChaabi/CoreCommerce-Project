@@ -27,18 +27,43 @@ public class StorefrontController {
         if (category != null && !category.isBlank()) {
             model.addAttribute("products", productService.findActiveByCategorySlug(category.trim()));
             model.addAttribute("selectedCategory", category.trim());
-        } else {
-            String keyword = q != null ? q.trim() : "";
+        } else if (q != null && !q.isBlank()) {
+            String keyword = q.trim();
             model.addAttribute("products", productService.searchActiveByName(keyword));
             model.addAttribute("searchQuery", keyword);
+        } else {
+            model.addAttribute("products", productService.findAllActive());
         }
 
-        return "index"; // src/main/resources/templates/index.html
+        return "index";
+    }
+
+    @GetMapping("/products")
+    public String productsPage(
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String q,
+            Model model
+    ) {
+        model.addAttribute("categories", categoryService.findAll());
+
+        if (category != null && !category.isBlank()) {
+            model.addAttribute("products", productService.findActiveByCategorySlug(category.trim()));
+            model.addAttribute("selectedCategory", category.trim());
+        } else if (q != null && !q.isBlank()) {
+            String keyword = q.trim();
+            model.addAttribute("products", productService.searchActiveByName(keyword));
+            model.addAttribute("searchQuery", keyword);
+        } else {
+            model.addAttribute("products", productService.findAllActive());
+        }
+
+        return "products"; // src/main/resources/templates/products.html
     }
 
     @GetMapping("/products/{id}")
-    public String productDetail(@PathVariable Long id, Model model) {
+    public String productDetailPage(@PathVariable Long id, Model model) {
         model.addAttribute("product", productService.findById(id));
+        model.addAttribute("variants", productService.findVariants(id));
         model.addAttribute("categories", categoryService.findAll());
         return "product-detail"; // src/main/resources/templates/product-detail.html
     }

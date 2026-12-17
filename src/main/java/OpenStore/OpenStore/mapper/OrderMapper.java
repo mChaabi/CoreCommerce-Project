@@ -22,7 +22,8 @@ public class OrderMapper {
         return new OrderDtos.OrderItemResponse(
                 item.getId(),
                 item.getProduct().getId(),
-                item.getProduct().getName(),
+                item.getProduct().getName()
+                        + (item.getSizeLabel() != null ? " (" + item.getColorName() + ", " + item.getSizeLabel() + ")" : ""),
                 item.getProduct().getSku(),
                 item.getQuantity(),
                 item.getUnitPrice(),

@@ -11,6 +11,7 @@ import OpenStore.OpenStore.exception.ResourceNotFoundException;
 import OpenStore.OpenStore.mapper.OrderMapper;
 import OpenStore.OpenStore.repository.OrderRepository;
 import OpenStore.OpenStore.repository.ProductRepository;
+import OpenStore.OpenStore.repository.ProductVariantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ public class OrderService {
     private final UserService userService;
     private final AddressService addressService;
     private final OrderMapper orderMapper;
+    private final ProductVariantRepository variantRepository;
 
     public List<OrderDtos.OrderResponse> findUserOrders(Long userId) {
         return orderRepository.findByUser_IdOrderByCreatedAtDesc(userId).stream()
@@ -59,27 +61,22 @@ public class OrderService {
         BigDecimal computedTotal = BigDecimal.ZERO;
 
         for (OrderDtos.OrderItemRequest itemReq : request.items()) {
-            int updatedRows = productRepository.decrementStockIfAvailable(itemReq.productId(), itemReq.quantity());
-            if (updatedRows == 0) {
-                throw new InsufficientStockException(itemReq.productId(), itemReq.quantity());
+            ProductVariant variant = variantRepository.findById(itemReq.variantId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Variant", "id", itemReq.variantId()));
+            Product product = variant.getProduct();
+
+            if (!product.getActive()
+                    || variantRepository.decrementStockIfAvailable(variant.getId(), itemReq.quantity()) == 0) {
+                throw new InsufficientStockException(variant.getId(), itemReq.quantity());
             }
 
-            Product product = productRepository.findById(itemReq.productId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Product", "id", itemReq.productId()));
-
-            BigDecimal lineTotal = product.getPrice().multiply(BigDecimal.valueOf(itemReq.quantity()));
-            computedTotal = computedTotal.add(lineTotal);
-
-            OrderItem orderItem = OrderItem.builder()
-                    .order(order)
-                    .product(product)
-                    .quantity(itemReq.quantity())
-                    .unitPrice(product.getPrice())
-                    .build();
-
-            order.getItems().add(orderItem);
+            computedTotal = computedTotal.add(product.getPrice().multiply(BigDecimal.valueOf(itemReq.quantity())));
+            order.getItems().add(OrderItem.builder()
+                    .order(order).product(product).variant(variant)
+                    .sizeLabel(variant.getSize()).colorName(variant.getColor())
+                    .quantity(itemReq.quantity()).unitPrice(product.getPrice())
+                    .build());
         }
-
         order.setTotalAmount(computedTotal);
 
         PaymentStatus initialPaymentStatus = request.paymentMethod() == PaymentMethod.CASH_ON_DELIVERY
@@ -110,7 +107,9 @@ public class OrderService {
 
         if (nextStatus == OrderStatus.CANCELLED) {
             for (OrderItem item : order.getItems()) {
-                productRepository.incrementStock(item.getProduct().getId(), item.getQuantity());
+                if (item.getVariant() != null) {
+                    variantRepository.incrementStock(item.getVariant().getId(), item.getQuantity());
+                }
             }
             if (order.getPayment() != null && order.getPayment().getStatus() == PaymentStatus.COMPLETED) {
                 order.getPayment().setStatus(PaymentStatus.REFUNDED);

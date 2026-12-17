@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main>
+<h1>Create account</h1>
+<p class="error" th:text="${error}"></p>
+<form class="box fields" th:action="@{/register}" method="post">
+ <input name="fullName" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required>
+ <input name="password" type="password" placeholder="Password: 8+, upper, lower, digit" required>
+ <button class="pill buy">Create account</button>
+ <a th:href="@{/login}">I already have an account</a>
+</form>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/shop.js}" defer></script>
+</body></html>

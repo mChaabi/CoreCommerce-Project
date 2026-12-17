@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My orders - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main>
+<h1>My orders</h1>
+<p th:if="${#lists.isEmpty(orders)}">No orders yet.</p>
+<div class="box" th:each="o : ${orders}">
+ <strong th:text="${o.orderNumber()} + ' - ' + ${o.status()}"></strong>
+ <p th:each="i : ${o.items()}" th:text="${i.productName()} + ' x ' + ${i.quantity()}"></p>
+ <span class="price" th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></span>
+</div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/shop.js}" defer></script>
+</body></html>
