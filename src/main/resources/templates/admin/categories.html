@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categories - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <h1>Categories</h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="ok" th:if="${ok}" th:text="${ok}"></p>
+    <div class="box">
+        <div class="row between" th:each="c : ${categories}">
+            <strong th:text="${c.name()}"></strong><small th:text="${c.slug()}"></small>
+            <form th:action="@{/admin/categories/{id}/delete(id=${c.id()})}" method="post"><button class="pill">Delete</button></form>
+        </div>
+    </div>
+    <form class="box fields" th:action="@{/admin/categories}" method="post">
+        <h2>New category</h2>
+        <input name="name" placeholder="Category name, e.g. Heels" required maxlength="100">
+        <button class="pill buy">Add category</button>
+    </form>
+</main>
+</body>
+</html>

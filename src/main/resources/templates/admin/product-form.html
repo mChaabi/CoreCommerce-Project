@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+  <h1 th:text="${productId == null} ? 'New product' : 'Edit product'"></h1>
+  <p class="error" th:if="${error}" th:text="${error}"></p>
+  <p class="ok" th:if="${ok}" th:text="${ok}"></p>
+
+  <form class="box fields" method="post" enctype="multipart/form-data"
+        th:action="${productId == null} ? @{/admin/products} : @{/admin/products/{id}(id=${productId})}">
+    <input name="name" placeholder="Product name" required th:value="${productRequest.name()}">
+    <input name="sku" placeholder="Reference, e.g. BOOT-BLACK-01" required pattern="[A-Z0-9_\-]+"
+           title="Capital letters, digits, - and _ only" th:value="${productRequest.sku()}">
+    <select name="categoryId" required>
+      <option value="">Choose a category</option>
+      <option th:each="c : ${categories}" th:value="${c.id()}" th:text="${c.name()}"
+              th:selected="${productRequest.categoryId() == c.id()}"></option>
+    </select>
+    <input name="price" type="number" step="0.01" min="0.01" placeholder="Price" required th:value="${productRequest.price()}">
+    <textarea name="description" placeholder="Description" maxlength="4000" th:text="${productRequest.description()}"></textarea>
+    <select name="active">
+      <option value="true" th:selected="${productRequest.active()}">Visible in the shop</option>
+      <option value="false" th:selected="${!productRequest.active()}">Hidden</option>
+    </select>
+
+    <label>Photo (JPG, PNG or WebP, max 5 MB)
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" id="photo">
+    </label>
+    <img class="preview" id="preview" alt="" th:if="${productRequest.imageUrl() != null}" th:src="${productRequest.imageUrl()}">
+    <input type="hidden" name="imageUrl" th:value="${productRequest.imageUrl()}">
+    <input type="hidden" name="stockQty" th:value="${productRequest.stockQty()}">
+    <button class="pill buy">Save product</button>
+  </form>
+
+  <section class="box" th:if="${productId != null}">
+    <h2>Colours and sizes</h2>
+    <p th:if="${#lists.isEmpty(variants)}">No sizes yet. Customers can't order this product until you add some.</p>
+    <div class="trow vrow" th:each="v : ${variants}">
+      <span class="swatch" th:style="'background:' + ${v.colorHex() ?: '#cccccc'}"></span>
+      <strong th:text="${v.color()}"></strong>
+      <span th:text="'Size ' + ${v.size()}"></span>
+      <form class="inline" th:action="@{/admin/products/{id}/variants/{vid}/stock(id=${productId},vid=${v.id()})}" method="post">
+        <input type="number" name="stock" min="0" th:value="${v.stock()}"><button class="pill">Save</button>
+      </form>
+      <form class="inline" th:action="@{/admin/products/{id}/variants/{vid}/delete(id=${productId},vid=${v.id()})}" method="post">
+        <button class="pill">Delete</button>
+      </form>
+    </div>
+
+    <form class="fields" th:action="@{/admin/products/{id}/variants(id=${productId})}" method="post">
+      <h3>Add a colour</h3>
+      <input name="color" placeholder="Colour name, e.g. Black" required maxlength="40">
+      <label>Colour swatch <input type="color" name="colorHex" value="#111111"></label>
+      <input name="sizes" placeholder="Sizes separated by commas: 37,38,39,40,41" required>
+      <label>Stock for each size <input type="number" name="stock" value="5" min="0" required></label>
+      <button class="pill buy">Add colour</button>
+    </form>
+  </section>
+</main>
+<script>
+  document.getElementById('photo').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    let img = document.getElementById('preview');
+    if (!img) { img = Object.assign(document.createElement('img'), { id: 'preview', className: 'preview' }); e.target.closest('label').after(img); }
+    img.src = URL.createObjectURL(f);
+  };
+</script>
+</body>
+</html>

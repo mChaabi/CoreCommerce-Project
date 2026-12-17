@@ -4,6 +4,7 @@ import OpenStore.OpenStore.dto.CategoryDtos;
 import OpenStore.OpenStore.service.CategoryService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -33,5 +34,10 @@ public class WebModelAdvice {
     public int bagCount(HttpSession session) {
         var bag = (Map<Long, Integer>) session.getAttribute("bag");
         return bag == null ? 0 : bag.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    @ModelAttribute("isAdmin")
+    public boolean isAdmin(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 }

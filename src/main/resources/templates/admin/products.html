@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Products - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <div class="row between"><h1>Products</h1><a class="pill buy" th:href="@{/admin/products/new}">+ New product</a></div>
+    <div class="box">
+        <div class="trow" th:each="p : ${products}">
+            <img th:if="${p.imageUrl() != null}" th:src="${p.imageUrl()}" alt="">
+            <span th:unless="${p.imageUrl() != null}"></span>
+            <div><strong th:text="${p.name()}"></strong><small th:text="${p.categoryName()} + ' · ' + ${p.sku()}"></small></div>
+            <span th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></span>
+            <span th:classappend="${p.stockQty() <= 5} ? 'low'" th:text="${p.stockQty()} + ' in stock'"></span>
+            <span class="tag" th:text="${p.active()} ? 'Visible' : 'Hidden'"></span>
+            <a class="pill" th:href="@{/admin/products/{id}/edit(id=${p.id()})}">Edit</a>
+            <form th:action="@{/admin/products/{id}/active(id=${p.id()})}" method="post">
+                <input type="hidden" name="active" th:value="${!p.active()}">
+                <button class="pill" th:text="${p.active()} ? 'Hide' : 'Show'"></button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

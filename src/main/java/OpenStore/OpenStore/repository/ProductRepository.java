@@ -47,4 +47,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     int incrementStock(@Param("productId") Long productId, @Param("qty") int qty);
 
     List<Product> findByActiveTrueOrderByNameAsc();
+
+    @Query("SELECT p FROM Product p JOIN FETCH p.category ORDER BY p.id DESC")
+    List<Product> findAllWithCategory();
+
+    boolean existsByCategory_Id(Long categoryId);
 }

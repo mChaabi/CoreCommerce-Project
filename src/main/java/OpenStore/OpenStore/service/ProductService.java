@@ -32,6 +32,37 @@ public class ProductService {
                 .toList();
     }
 
+    public List<ProductDtos.ProductResponse> findAllForAdmin() {
+        return productRepository.findAllWithCategory().stream().map(productMapper::toResponse).toList();
+    }
+
+    public boolean categoryHasProducts(Long categoryId) {
+        return productRepository.existsByCategory_Id(categoryId);
+    }
+
+    @Transactional
+    public void setActive(Long id, boolean active) {
+        getProductEntity(id).setActive(active);
+    }
+
+    @Transactional
+    public void updateVariantStock(Long productId, Long variantId, int stock) {
+        ownedVariant(productId, variantId).setStockQty(Math.max(0, Math.min(stock, 100_000)));
+    }
+
+    @Transactional
+    public void deleteVariant(Long productId, Long variantId) {
+        variantRepository.delete(ownedVariant(productId, variantId));
+        variantRepository.flush();          // fails here if the size was already ordered
+    }
+
+    // A variant is only editable through its own product, so one product's URL can't change another's
+    private ProductVariant ownedVariant(Long productId, Long variantId) {
+        return variantRepository.findById(variantId)
+                .filter(v -> v.getProduct().getId().equals(productId))
+                .orElseThrow(() -> new ResourceNotFoundException("Variant", "id", variantId));
+    }
+
     public List<ProductDtos.ProductResponse> searchActiveByName(String keyword) {
         return productRepository.findByActiveTrueAndNameContainingIgnoreCase(keyword).stream()
                 .map(productMapper::toResponse)
