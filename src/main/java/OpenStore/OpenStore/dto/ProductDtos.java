@@ -73,5 +73,8 @@ public final class ProductDtos {
             @NotEmpty @Size(max = 100) List<@Valid VariantRequest> variants
     ) {}
 
-    public record VariantResponse(Long id, Long productId, String size, String color, String colorHex, int stock) {}
+    public record VariantResponse(Long id, Long productId, String size, String color, String colorHex, int stock) {
+        public boolean hasSize() { return !"One size".equals(size); }
+        public String label() { return hasSize() ? color + " · " + size : color; }
+    }
 }

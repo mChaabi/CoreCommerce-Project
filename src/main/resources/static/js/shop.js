@@ -190,3 +190,21 @@ document.querySelectorAll('.qa button').forEach(b => b.onclick = () => {
     card.addEventListener('pointerleave', () => { glare.style.setProperty('--go', 0); if (!drag) settle(() => { tiltX = tiltY = 0; }); });
     document.getElementById('vFlip').onclick = () => settle(() => { base += 180; });
 })();
+
+
+// 9. WhatsApp: open the app directly; on a computer without the app, open WhatsApp Web
+document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-wa]');
+    if (!a) return;
+    e.preventDefault();
+    const q = `phone=${a.dataset.wa}&text=${encodeURIComponent(a.dataset.text || '')}`;
+    const app = 'whatsapp://send?' + q, web = 'https://web.whatsapp.com/send?' + q;
+    if (/android|iphone|ipad|ipod/i.test(navigator.userAgent)) { location.href = app; return; }
+    let opened = false;
+    const mark = () => opened = true;                  // the page lost focus, so the app opened
+    addEventListener('blur', mark, { once: true });
+    location.href = app;
+    setTimeout(() => { removeEventListener('blur', mark); if (!opened) window.open(web, '_blank', 'noopener'); }, 1500);
+});
+
+document.querySelectorAll('main h1, .card, .box, .order, .detail > *, .stage .info')

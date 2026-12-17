@@ -8,24 +8,34 @@
  <h1>My orders</h1>
  <p th:if="${#lists.isEmpty(orders)}">No orders yet. <a th:href="@{/}"><u>Start shopping</u></a></p>
 
- <article class="box" th:each="o : ${orders}">
-  <div class="row between">
-   <strong th:text="${o.orderNumber()}"></strong>
+ <article class="order" th:each="o : ${orders}">
+  <div class="order-head">
+   <div><strong th:text="${o.orderNumber()}"></strong><small th:text="'Placed on ' + ${o.createdAt().toLocalDate()}"></small></div>
    <span class="tag" th:classappend="${o.status().name() == 'CANCELLED'} ? 'cancelled'" th:text="${o.status()}"></span>
   </div>
-  <small th:text="'Placed on ' + ${o.createdAt().toLocalDate()}"></small>
 
   <ol class="track" th:unless="${o.status().name() == 'CANCELLED'}">
    <li th:each="s, i : ${steps}" th:classappend="${i.index <= o.status().ordinal()} ? 'done'" th:text="${s}"></li>
   </ol>
 
-  <p th:each="i : ${o.items()}" th:text="${i.productName()} + ' × ' + ${i.quantity()}"></p>
-  <div class="row between">
-   <span>Pay on delivery · <b th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b></span>
+  <ul class="items">
+   <li th:each="i : ${o.items()}">
+    <a th:href="@{/products/{id}(id=${i.productId()})}"><img th:src="${i.imageUrl()}" alt=""></a>
+    <div>
+     <a th:href="@{/products/{id}(id=${i.productId()})}"><strong th:text="${i.productName()}"></strong></a>
+     <small th:if="${!i.label().isEmpty()}" th:text="${i.label()}"></small>
+     <small th:text="'Quantity ' + ${i.quantity()}"></small>
+    </div>
+    <b th:text="'$' + ${#numbers.formatDecimal(i.lineTotal(), 1, 2)}"></b>
+   </li>
+  </ul>
+
+  <div class="order-foot">
+   <div><small>Deliver to</small><span th:text="${o.shippingAddress().fullName() + ', ' + o.shippingAddress().city()}"></span></div>
+   <div><small>Payment</small><span>Pay on delivery</span></div>
+   <div><small>Total</small><b class="price" th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b></div>
    <form th:if="${o.status().name() == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${o.id()})}"
-         method="post" data-confirm="Cancel this order?">
-    <button class="pill">Cancel order</button>
-   </form>
+         method="post" data-confirm="Cancel this order?"><button class="pill">Cancel order</button></form>
   </div>
  </article>
 </main>

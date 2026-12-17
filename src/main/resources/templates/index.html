@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+    <title>Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"><meta name="description" content="Women's bags, boots and sneakers. Choose your colour and size. Pay on delivery."></head>
+
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 
@@ -53,8 +54,13 @@
 <main th:if="${#lists.isEmpty(products)}"><h1>Nothing found</h1><p>Try another word or category.</p></main>
 
 <section class="sec" id="shop">
-    <h2 th:text="${#lists.size(products)} + ' products'">Products</h2>
-    <th:block th:each="p, s : ${products}" th:if="${s.index < 8}"><div th:replace="~{fragments/card :: card(${p})}"></div></th:block>
+    <h2>Featured</h2>
+    <div class="grid">
+        <th:block th:each="p, s : ${products}" th:if="${s.index < 8}">
+            <div th:replace="~{fragments/card :: card(${p})}"></div>
+        </th:block>
+    </div>
+    <p style="text-align:center;margin-top:24px"><a class="pill buy" th:href="@{/shop}">See all products</a></p>
 </section>
 
 <section class="sec" id="about">
@@ -92,12 +98,15 @@
         const raise = () => Promise.all(letters().map((c, k) => anim(c, [{ translate: '0 105%' }, { translate: '0 0' }],
             { duration: 820, delay: k * 34, easing: 'cubic-bezier(.16,1,.3,1)' })));
 
+        const mid = document.querySelector('.mid');
+
         function setGiant(name) {
             const words = name.split(' ').slice(0, 2);
             giant.innerHTML = words.map(w => '<span class="w">' + [...w].map(c => `<span class="ch">${c.replace('<', '')}</span>`).join('') + '</span>').join('<span class="gap"></span>');
-            giant.style.fontSize = '';
-            const k = Math.min(1, hero.clientWidth * .92 / giant.scrollWidth);
-            if (k < 1) giant.style.fontSize = parseFloat(getComputedStyle(giant).fontSize) * k + 'px';
+            mid.style.removeProperty('--gs');
+            const room = innerWidth > 900 ? hero.clientWidth - 620 : hero.clientWidth * .92;   // stay between the side panels
+            const fit = Math.min(1, room / giant.scrollWidth);
+            if (fit < 1) mid.style.setProperty('--gs', parseFloat(getComputedStyle(giant).fontSize) * fit + 'px');
         }
         function slideRail() {
             const t = thumbs[i], view = rail.clientWidth - 36, c = t.offsetLeft + t.offsetWidth / 2;

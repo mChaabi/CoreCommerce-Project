@@ -46,14 +46,15 @@ public final class OrderDtos {
     ) {}
 
     public record OrderItemResponse(
-            Long id,
-            Long productId,
-            String productName,
-            String sku,
-            Integer quantity,
-            BigDecimal unitPrice,
-            BigDecimal lineTotal
-    ) {}
+            Long id, Long productId, String productName, String sku, Integer quantity,
+            BigDecimal unitPrice, BigDecimal lineTotal,
+            String imageUrl, String color, String size
+    ) {
+        public String label() {
+            if (color == null) return "";
+            return size == null || "One size".equals(size) ? color : color + " · " + size;
+        }
+    }
 
     public record PaymentSummaryResponse(
             Long id,

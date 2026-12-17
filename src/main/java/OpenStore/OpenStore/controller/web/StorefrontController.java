@@ -1,6 +1,8 @@
 package OpenStore.OpenStore.controller.web;
 
+import OpenStore.OpenStore.dto.ProductDtos;
 import OpenStore.OpenStore.service.CategoryService;
+import OpenStore.OpenStore.service.JsonLd;
 import OpenStore.OpenStore.service.ProductService;
 import OpenStore.OpenStore.service.ReviewService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ public class StorefrontController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final ReviewService reviews;
+    private String baseUrl;
 
     @GetMapping("/")
     public String home(
@@ -76,6 +79,9 @@ public class StorefrontController {
         model.addAttribute("variants", productService.findVariants(id));
         model.addAttribute("reviewPanel", reviews.panel(id, me));
         model.addAttribute("categories", categoryService.findAll());
+        var variants = productService.findVariants(id);
+        model.addAttribute("variants", variants);
+        model.addAttribute("hasSizes", variants.stream().anyMatch(ProductDtos.VariantResponse::hasSize));
         return "product-detail"; // src/main/resources/templates/product-detail.html
     }
 }

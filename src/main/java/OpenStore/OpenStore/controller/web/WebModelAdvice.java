@@ -2,6 +2,7 @@ package OpenStore.OpenStore.controller.web;
 
 import OpenStore.OpenStore.dto.CategoryDtos;
 import OpenStore.OpenStore.enums.OrderStatus;
+import OpenStore.OpenStore.repository.ContactMessageRepository;
 import OpenStore.OpenStore.repository.OrderRepository;
 import OpenStore.OpenStore.service.CategoryService;
 import OpenStore.OpenStore.service.WishlistService;
@@ -26,6 +27,7 @@ public class WebModelAdvice {
     private final CategoryService categories;
     private final OrderRepository orderRepository;
     private final WishlistService wishlist;
+    private final ContactMessageRepository contactMessages;
 
     @Value("${shop.whatsapp}") private String whatsapp;
     @Value("${shop.return-days:3}") private int returnDays;
@@ -50,6 +52,17 @@ public class WebModelAdvice {
         var bag = session == null ? null : (Map<Long, Integer>) session.getAttribute("bag");
         return bag == null ? 0 : bag.values().stream().mapToInt(Integer::intValue).sum();
     }
+
+    @ModelAttribute("newMessages")
+    public long newMessages(Authentication auth) {
+        boolean admin = auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return admin ? contactMessages.countByAnswered(false) : 0;
+    }
+
+    @Value("${shop.base-url}") private String baseUrl;
+
+    @ModelAttribute("baseUrl")
+    public String baseUrl() { return baseUrl; }
 
     @ModelAttribute("isAdmin")
     public boolean isAdmin(Authentication auth) {

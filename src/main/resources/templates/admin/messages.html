@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Messages - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <h1>Messages</h1>
+    <div class="tabs">
+        <a class="pill" th:href="@{/admin/messages}" th:classappend="${filter == null} ? 'on'">All</a>
+        <a class="pill" th:href="@{/admin/messages(answered=false)}" th:classappend="${filter == false} ? 'on'">
+            To answer <b class="badge" th:text="${openCount}">0</b></a>
+        <a class="pill" th:href="@{/admin/messages(answered=true)}" th:classappend="${filter == true} ? 'on'">Answered</a>
+    </div>
+
+    <p class="box" th:if="${#lists.isEmpty(items)}">No messages here.</p>
+    <article class="box msg" th:each="m : ${items}">
+        <div class="row between">
+            <div><strong th:text="${m.name}"></strong>
+                <small th:text="${m.email} + (${m.phone != null and !m.phone.isEmpty()} ? ' · ' + ${m.phone} : '')"></small></div>
+            <div><small th:text="${m.createdAt.toLocalDate()}"></small>
+                <span class="tag" th:classappend="${!m.answered} ? 'cancelled'" th:text="${m.answered} ? 'Answered' : 'To answer'"></span></div>
+        </div>
+        <p class="msg-body" th:text="${m.message}"></p>
+        <div class="row" style="justify-content:flex-start">
+            <a class="pill buy"
+               th:href="'mailto:' + ${m.email} + '?subject=' + ${#uris.escapeQueryParam('Your message to Veloura')} + '&amp;body=' + ${#uris.escapeQueryParam('Hello ' + m.name + ',')}">Reply by email</a>
+            <a class="pill" th:if="${m.whatsappNumber != null}" target="_blank" rel="noopener"
+               th:href="@{https://wa.me/{n}(n=${m.whatsappNumber},text=${'Hello ' + m.name + ', this is Veloura. About your message: '})}">Reply on WhatsApp</a>
+            <form th:action="@{/admin/messages/{id}/answered(id=${m.id})}" method="post">
+                <input type="hidden" name="answered" th:value="${!m.answered}">
+                <button class="pill" th:text="${m.answered} ? 'Mark as to answer' : 'Mark as answered'"></button>
+            </form>
+            <form th:action="@{/admin/messages/{id}/delete(id=${m.id})}" method="post" data-confirm="Delete this message?">
+                <button class="pill">Delete</button>
+            </form>
+        </div>
+    </article>
+</main>
+<script>document.querySelectorAll('form[data-confirm]').forEach(f => f.onsubmit = () => confirm(f.dataset.confirm));</script>
+</body>
+</html>

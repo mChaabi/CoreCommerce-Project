@@ -23,9 +23,11 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
 
     Optional<ProductVariant> findByProduct_IdAndSizeAndColor(Long productId, String size, String color);
 
-    @Query("select distinct v.size from ProductVariant v where v.product.active = true and v.stockQty > 0 order by v.size")
+    @Query("select distinct v.size from ProductVariant v where v.product.active = true and v.stockQty > 0 and v.size <> 'One size' order by v.size")
     List<String> findAvailableSizes();
 
     @Query("select v.color, min(v.colorHex) from ProductVariant v where v.product.active = true and v.stockQty > 0 group by v.color order by v.color")
     List<Object[]> findAvailableColors();
+
+
 }

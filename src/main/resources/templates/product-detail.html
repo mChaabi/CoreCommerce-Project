@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+ <title th:text="${product.name()} + ' - Veloura'">Product</title>
+ <meta name="description" th:content="${#strings.abbreviate(product.description(), 155)}">
+ <link rel="canonical" th:href="${baseUrl + '/products/' + product.id()}">
+ <meta property="og:type" content="product">
+ <meta property="og:title" th:content="${product.name()}">
+ <meta property="og:description" th:content="${#strings.abbreviate(product.description(), 155)}">
+ <meta property="og:image" th:if="${product.imageUrl() != null}"
+       th:content="${product.imageUrl().startsWith('http') ? product.imageUrl() : baseUrl + product.imageUrl()}">
+ <script type="application/ld+json" th:utext="${jsonLd}"></script></head>
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 <main>
@@ -18,7 +26,7 @@
    <div class="swatches" id="swatches"></div>
    <p class="cat" id="pick"></p>
    <p th:if="${#lists.isEmpty(variants)}">Sizes coming soon.</p>
-   <div class="sizes">
+   <div class="sizes" th:attr="data-single=${!hasSizes}" th:hidden="${!hasSizes}">
     <label class="size" th:each="v : ${variants}" th:data-color="${v.color()}" th:data-hex="${v.colorHex()}">
      <input type="radio" name="variantId" th:value="${v.id()}" th:disabled="${v.stock() <= 0}" required>
      <span th:text="${v.size()}">38</span>
@@ -33,7 +41,9 @@
   </form>
   <p>↩ Return it within <b th:text="${returnDays}">3</b> days after delivery.</p>
   <a class="pill" target="_blank" rel="noopener"
-     th:href="@{https://wa.me/{n}(n=${whatsapp},text=${'Hello Veloura, I have a question about ' + product.name()})}">Ask on WhatsApp</a>
+     th:href="@{https://wa.me/{n}(n=${whatsapp},text=${'Hello Veloura, I have a question about ' + product.name()})}"th:data-wa="${whatsapp}" th:data-text="${'Hello Veloura, I have a question about ' + product.name()}">Ask on WhatsApp</a>
+
+
  </section>
 </div>
  <section class="sec reviews" id="reviews">
@@ -74,14 +84,22 @@
  const box = document.getElementById('swatches');
  const form = document.getElementById('options'), qty = document.getElementById('qty');
 
+ const single = document.querySelector('.sizes').dataset.single === 'true';   // bags: nothing to choose
+
  function pick(color) {
   sizes.forEach(s => {
-   const on = s.dataset.color === color;
+   const on = s.dataset.color === color, input = s.querySelector('input');
    s.hidden = !on;
-   if (!on) s.querySelector('input').checked = false;
+   if (single) input.checked = on && !input.disabled;     // the only "size" is chosen for you
+   else if (!on) input.checked = false;
   });
   box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.title === color));
   document.getElementById('pick').textContent = color;
+  if (single) {
+   const ok = sizes.some(s => s.dataset.color === color && !s.querySelector('input').disabled);
+   form.querySelectorAll('.row button').forEach(b => b.disabled = !ok);
+   if (!ok) document.getElementById('pick').textContent = color + ' (sold out)';
+  }
  }
  colors.forEach(([name, hex]) => {
   const b = document.createElement('button');

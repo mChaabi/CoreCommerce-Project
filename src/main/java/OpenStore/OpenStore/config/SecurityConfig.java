@@ -37,15 +37,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/users/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/shop").permitAll()
                         .requestMatchers("/api/**").hasRole("ADMIN")
-                        .requestMatchers("/", "/products/**","/help", "/wishlist/**","/cart/**", "/contact", "/register", "/login",
-                                "/css/**", "/js/**", "/images/**", "/uploads/**", "/error").permitAll()
-                        .anyRequest().authenticated()
                         .requestMatchers(HttpMethod.POST, "/products/*/reviews").authenticated()
+                        .requestMatchers("/", "/shop", "/help", "/products/**", "/cart/**", "/wishlist/**", "/contact", "/register", "/login",
+                                "/sitemap.xml", "/robots.txt", "/css/**", "/js/**", "/images/**", "/uploads/**", "/error").permitAll()
+                        .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(basicAuthCall, register))
                 .httpBasic(Customizer.withDefaults())
                 .formLogin(form -> form.loginPage("/login").successHandler(loginSuccess).permitAll())
-                .formLogin(form -> form.loginPage("/login").permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/").permitAll());
         return http.build();
     }

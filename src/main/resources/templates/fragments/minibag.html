@@ -5,7 +5,7 @@
         <img th:src="${l.p().imageUrl()}" alt="">
         <div>
             <strong th:text="${l.p().name()}"></strong>
-            <small th:text="${l.v().color()} + ' · ' + ${l.v().size()}"></small>
+            <small th:text="${l.v().label()}"></small>
             <small class="low" th:if="${l.v().stock() < l.qty()}" th:text="'Only ' + ${l.v().stock()} + ' left'"></small>
             <div class="qty">
                 <button type="button" data-act="dec" th:data-id="${l.v().id()}" th:data-qty="${l.qty()}" aria-label="One less">−</button>

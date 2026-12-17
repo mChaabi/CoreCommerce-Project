@@ -5,6 +5,7 @@ import OpenStore.OpenStore.dto.OrderDtos;
 import OpenStore.OpenStore.entity.Order;
 import OpenStore.OpenStore.entity.OrderItem;
 import OpenStore.OpenStore.entity.Payment;
+import OpenStore.OpenStore.entity.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -19,16 +20,10 @@ public class OrderMapper {
 
     public OrderDtos.OrderItemResponse toItemResponse(OrderItem item) {
         BigDecimal lineTotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-        return new OrderDtos.OrderItemResponse(
-                item.getId(),
-                item.getProduct().getId(),
-                item.getProduct().getName()
-                        + (item.getSizeLabel() != null ? " (" + item.getColorName() + ", " + item.getSizeLabel() + ")" : ""),
-                item.getProduct().getSku(),
-                item.getQuantity(),
-                item.getUnitPrice(),
-                lineTotal
-        );
+        Product product = item.getProduct();
+        return new OrderDtos.OrderItemResponse(item.getId(), product.getId(), product.getName(), product.getSku(),
+                item.getQuantity(), item.getUnitPrice(), lineTotal,
+                product.getImageUrl(), item.getColorName(), item.getSizeLabel());
     }
 
     public OrderDtos.PaymentSummaryResponse toPaymentSummary(Payment payment) {

@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' - Veloura'">Shop - Veloura</title>
-    <link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+    <link rel="stylesheet" th:href="@{/css/shop.css}"><meta name="robots" content="noindex,follow" th:if="${filtered or sort != 'newest' or page.number > 0}"></head>
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 
@@ -69,22 +69,17 @@
         </details>
 
         <section>
-            <p th:if="${page.empty}" class="box">No products match. Try removing a filter.</p>
+            <p class="box" th:if="${page.empty}">No products match. Try removing a filter.</p>
             <div class="grid">
-                <th:block th:each="p : ${page.content}"><div th:replace="~{fragments/card :: card(${p})}"></div></th:block>
-                    <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
-                    <small th:text="${p.categoryName()}"></small>
-                    <strong th:text="${p.name()}"></strong>
-                    <div class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></div>
-                    <small class="low" th:if="${p.stockQty() <= 0}">Sold out</small>
-                </a>
+                <th:block th:each="p : ${page.content}">
+                    <div th:replace="~{fragments/card :: card(${p})}"></div>
+                </th:block>
             </div>
-
             <div class="pager" th:unless="${page.empty}">
-                <a class="pill" th:if="${page.hasPrevious()}" th:href="${base + '&page=' + (page.number - 1)}">‹ Previous</a>
+                <a class="pill" th:if="${page.hasPrevious()}" th:href="${base + '&amp;page=' + (page.number - 1)}">‹ Previous</a>
                 <span>Showing <b id="shown" th:text="${page.number * page.size + page.numberOfElements}">12</b>
-              of <span th:text="${page.totalElements}">40</span></span>
-                <a class="pill buy" id="more" th:if="${page.hasNext()}" th:href="${base + '&page=' + (page.number + 1)}">Load more</a>
+          of <span th:text="${page.totalElements}">40</span></span>
+                <a class="pill buy" id="more" th:if="${page.hasNext()}" th:href="${base + '&amp;page=' + (page.number + 1)}">Load more</a>
             </div>
         </section>
     </div>

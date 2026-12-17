@@ -15,10 +15,17 @@
 
     <section class="box">
         <h2>Items</h2>
-        <div class="row between" th:each="i : ${order.items()}">
-            <span th:text="${i.productName()} + ' × ' + ${i.quantity()}"></span>
-            <b th:text="'$' + ${#numbers.formatDecimal(i.lineTotal(), 1, 2)}"></b>
-        </div>
+        <ul class="items">
+            <li th:each="i : ${order.items()}">
+                <img th:src="${i.imageUrl()}" alt="">
+                <div>
+                    <strong th:text="${i.productName()}"></strong>
+                    <small th:if="${!i.label().isEmpty()}" th:text="${i.label()}"></small>
+                    <small th:text="'Quantity ' + ${i.quantity()} + ' · ' + ${i.sku()}"></small>
+                </div>
+                <b th:text="'$' + ${#numbers.formatDecimal(i.lineTotal(), 1, 2)}"></b>
+            </li>
+        </ul>
         <div class="row between"><strong>Total</strong>
             <span class="price" th:text="'$' + ${#numbers.formatDecimal(order.totalAmount(), 1, 2)}"></span></div>
     </section>

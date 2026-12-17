@@ -111,16 +111,24 @@ public class AdminController {
             @PathVariable Long id,
             @RequestParam String color,
             @RequestParam(defaultValue = "#999999") String colorHex,
-            @RequestParam String sizes,
+            @RequestParam(defaultValue = "") String sizes,
             @RequestParam int stock,
             RedirectAttributes flash
     ) {
         String cleanColor = color != null ? color.trim() : "";
-        List<ProductDtos.VariantRequest> requests = Arrays.stream(sizes.split(","))
+
+        List<String> names = Arrays.stream(sizes.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .distinct()
                 .limit(30)
+                .toList();
+
+        if (names.isEmpty()) {
+            names = List.of("One size"); // bags: no size
+        }
+
+        List<ProductDtos.VariantRequest> requests = names.stream()
                 .map(s -> new ProductDtos.VariantRequest(s, cleanColor, colorHex, stock))
                 .toList();
 
@@ -133,11 +141,8 @@ public class AdminController {
             }
         }
 
-        if (requests.isEmpty() || firstViolation != null) {
-            flash.addFlashAttribute(
-                    "error",
-                    firstViolation != null ? firstViolation.getMessage() : "Enter at least one size"
-            );
+        if (firstViolation != null) {
+            flash.addFlashAttribute("error", firstViolation.getMessage());
             return "redirect:/admin/products/" + id + "/edit";
         }
 
