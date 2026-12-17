@@ -36,4 +36,11 @@
         document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => document.getElementById(b.dataset.open).showModal());
         document.querySelectorAll('dialog').forEach(d => d.onclick = e => { if (e.target === d) d.close(); });
     </script>
+
+    <div class="overlay" data-close></div>
+    <aside id="drawer" class="drawer" aria-label="Shopping bag" inert>
+        <div class="dhead"><h2>Your bag</h2><button type="button" class="pill" data-close aria-label="Close">✕</button></div>
+        <input type="hidden" id="csrf" th:value="${_csrf != null} ? ${_csrf.token}">
+        <div id="drawerBody"></div>
+    </aside>
 </header>

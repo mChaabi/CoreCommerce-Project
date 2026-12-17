@@ -5,6 +5,7 @@ import OpenStore.OpenStore.enums.PaymentMethod;
 import OpenStore.OpenStore.exception.DuplicateResourceException;
 import OpenStore.OpenStore.exception.InsufficientStockException;
 import OpenStore.OpenStore.exception.InvalidOrderStateException;
+import OpenStore.OpenStore.exception.ResourceNotFoundException;
 import OpenStore.OpenStore.service.*;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -53,18 +54,69 @@ public class ShopController {
     private Map<Long, Integer> bag(HttpSession session) { return items(session, false); }
 
     private void fill(HttpSession session, Model model, boolean now) {
-        var lines = items(session, now).entrySet().stream().map(e -> {
-            var v = products.findVariant(e.getKey());
-            return new Line(products.findById(v.productId()), v, e.getValue());
-        }).toList();
+        var lines = new ArrayList<Line>();
+        for (var it = items(session, now).entrySet().iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            try {
+                var variant = products.findVariant(entry.getKey());
+                lines.add(new Line(products.findById(variant.productId()), variant, entry.getValue()));
+            } catch (ResourceNotFoundException e) {
+                it.remove();                    // the size or product no longer exists
+            }
+        }
         model.addAttribute("lines", lines);
+        model.addAttribute("count", lines.stream().mapToInt(Line::qty).sum());
         model.addAttribute("total", lines.stream().map(Line::total).reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
+
+    // Called by JavaScript: send back only the bag panel. A normal form post still redirects.
+    private String reply(HttpSession session, Model model, String ajax) {
+        if (ajax == null) return "redirect:/cart";
+        fill(session, model, false);
+        return "fragments/minibag :: content";
     }
 
     @GetMapping("/cart")
     public String cart(HttpSession session, Model model) {
         fill(session, model, false);
         return "cart";
+    }
+
+    @GetMapping("/cart/mini")
+    public String mini(HttpSession session, Model model) {
+        fill(session, model, false);
+        return "fragments/minibag :: content";
+    }
+
+    @PostMapping("/cart/add")
+    public String add(@RequestParam Long variantId, @RequestParam int quantity, HttpSession session, Model model,
+                      @RequestHeader(value = "X-Requested-With", required = false) String ajax) {
+        var v = products.findVariant(variantId);
+        int max = Math.min(v.stock(), 99);
+        if (products.findById(v.productId()).active() && max > 0) {
+            int wanted = bag(session).getOrDefault(variantId, 0) + Math.max(1, quantity);
+            bag(session).put(variantId, Math.min(wanted, max));
+        }
+        return reply(session, model, ajax);
+    }
+
+    @PostMapping("/cart/update")
+    public String update(@RequestParam Long variantId, @RequestParam int quantity, HttpSession session, Model model,
+                         @RequestHeader(value = "X-Requested-With", required = false) String ajax) {
+        var bag = bag(session);
+        if (bag.containsKey(variantId)) {
+            int max = Math.min(products.findVariant(variantId).stock(), 99);
+            if (quantity <= 0 || max <= 0) bag.remove(variantId);
+            else bag.put(variantId, Math.min(quantity, max));
+        }
+        return reply(session, model, ajax);
+    }
+
+    @PostMapping("/cart/remove")
+    public String remove(@RequestParam Long variantId, HttpSession session, Model model,
+                         @RequestHeader(value = "X-Requested-With", required = false) String ajax) {
+        bag(session).remove(variantId);
+        return reply(session, model, ajax);
     }
 
     private static final List<String> STEPS = List.of("Received", "Confirmed", "Shipped", "Delivered");

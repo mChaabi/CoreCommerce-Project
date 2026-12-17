@@ -1,0 +1,28 @@
+<div th:fragment="content" th:data-count="${count}" xmlns:th="http://www.thymeleaf.org">
+    <p class="empty" th:if="${#lists.isEmpty(lines)}">Your bag is empty.</p>
+
+    <div class="mline" th:each="l : ${lines}">
+        <img th:src="${l.p().imageUrl()}" alt="">
+        <div>
+            <strong th:text="${l.p().name()}"></strong>
+            <small th:text="${l.v().color()} + ' · ' + ${l.v().size()}"></small>
+            <small class="low" th:if="${l.v().stock() < l.qty()}" th:text="'Only ' + ${l.v().stock()} + ' left'"></small>
+            <div class="qty">
+                <button type="button" data-act="dec" th:data-id="${l.v().id()}" th:data-qty="${l.qty()}" aria-label="One less">−</button>
+                <span th:text="${l.qty()}"></span>
+                <button type="button" data-act="inc" th:data-id="${l.v().id()}" th:data-qty="${l.qty()}" aria-label="One more">+</button>
+            </div>
+        </div>
+        <div class="end">
+            <b th:text="'$' + ${#numbers.formatDecimal(l.total(), 1, 2)}"></b>
+            <button type="button" class="link" data-act="remove" th:data-id="${l.v().id()}">Remove</button>
+        </div>
+    </div>
+
+    <div class="mfoot" th:unless="${#lists.isEmpty(lines)}">
+        <div class="row between"><span>Total · pay on delivery</span>
+            <span class="price" th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></span></div>
+        <a class="pill buy" style="display:block" th:href="@{/checkout}">Checkout</a>
+        <a class="link" th:href="@{/cart}">View full bag</a>
+    </div>
+</div>

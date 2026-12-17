@@ -54,3 +54,58 @@
     });
     if (location.hash === '#about') setTimeout(show, 400);
 })();
+
+
+// 5. Mini bag: slides in from the right
+(() => {
+    const drawer = document.getElementById('drawer');
+    if (!drawer) return;
+    const overlay = document.querySelector('.overlay'), body = document.getElementById('drawerBody');
+    const token = document.getElementById('csrf').value, badge = document.getElementById('bagCount');
+    document.body.append(overlay, drawer);               // out of the blurred header
+
+    const open = () => {
+        drawer.inert = false;
+        drawer.classList.add('open'); overlay.classList.add('open'); document.body.classList.add('lock');
+        drawer.querySelector('[data-close]').focus();
+    };
+    const close = () => {
+        drawer.classList.remove('open'); overlay.classList.remove('open'); document.body.classList.remove('lock');
+        drawer.inert = true;
+    };
+
+    async function send(path, data) {
+        const res = await fetch(path, {
+            method: data ? 'POST' : 'GET',
+            headers: { 'X-CSRF-TOKEN': token, 'X-Requested-With': 'fetch' },
+            body: data && new URLSearchParams(data)
+        });
+        if (!res.ok) { body.textContent = 'Something went wrong. Please try again.'; return; }
+        body.innerHTML = await res.text();                  // HTML written by our own server
+        const count = body.firstElementChild.dataset.count;
+        if (badge && badge.textContent !== count) {
+            badge.textContent = count;
+            badge.animate([{ scale: 1 }, { scale: 1.4 }, { scale: 1 }], { duration: 400 });
+        }
+    }
+
+    document.getElementById('bagBtn').onclick = e => { e.preventDefault(); open(); send('/cart/mini'); };
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+    drawer.addEventListener('click', e => {
+        const b = e.target.closest('[data-act]');
+        if (!b) return;
+        const { act, id, qty } = b.dataset;
+        if (act === 'remove') send('/cart/remove', { variantId: id });
+        else send('/cart/update', { variantId: id, quantity: act === 'inc' ? +qty + 1 : +qty - 1 });
+    });
+
+    // "Add to bag" on the product page opens the panel; "Order now" still goes to checkout
+    document.querySelectorAll('form[action$="/cart/add"]').forEach(f => f.addEventListener('submit', async e => {
+        if (e.submitter && e.submitter.formAction.endsWith('/checkout/now')) return;
+        e.preventDefault();
+        open();
+        await send('/cart/add', Object.fromEntries(new FormData(f)));
+    }));
+})();
