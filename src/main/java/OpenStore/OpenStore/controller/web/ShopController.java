@@ -4,6 +4,7 @@ import OpenStore.OpenStore.dto.*;
 import OpenStore.OpenStore.enums.PaymentMethod;
 import OpenStore.OpenStore.exception.DuplicateResourceException;
 import OpenStore.OpenStore.exception.InsufficientStockException;
+import OpenStore.OpenStore.exception.InvalidOrderStateException;
 import OpenStore.OpenStore.service.*;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -64,6 +65,26 @@ public class ShopController {
     public String cart(HttpSession session, Model model) {
         fill(session, model, false);
         return "cart";
+    }
+
+    private static final List<String> STEPS = List.of("Received", "Confirmed", "Shipped", "Delivered");
+
+    @GetMapping("/orders")
+    public String myOrders(Principal me, Model model) {
+        model.addAttribute("orders", orders.findUserOrders(userId(me)));
+        model.addAttribute("steps", STEPS);
+        return "orders";
+    }
+
+    @PostMapping("/orders/{id}/cancel")
+    public String cancel(@PathVariable Long id, Principal me, RedirectAttributes flash) {
+        try {
+            orders.cancelOwnOrder(userId(me), id);
+            flash.addFlashAttribute("sent", "Your order was cancelled.");
+        } catch (InvalidOrderStateException e) {
+            flash.addFlashAttribute("sent", e.getMessage());
+        }
+        return "redirect:/orders";
     }
 
     @PostMapping("/checkout/now")

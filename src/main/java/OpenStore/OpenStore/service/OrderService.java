@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -96,37 +98,73 @@ public class OrderService {
         return orderMapper.toResponse(saved);
     }
 
+
+    // ---------- admin ----------
+    public List<OrderDtos.OrderResponse> findAllForAdmin(OrderStatus status) {
+        var orders = status == null
+                ? orderRepository.findAllByOrderByCreatedAtDesc()
+                : orderRepository.findByStatusOrderByCreatedAtDesc(status);
+        return orders.stream().map(orderMapper::toResponse).toList();
+    }
+
+    public OrderDtos.OrderResponse findForAdmin(Long id) {
+        return orderMapper.toResponse(orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", id)));
+    }
+
+    public Map<OrderStatus, Long> countByStatus() {
+        Map<OrderStatus, Long> counts = new EnumMap<>(OrderStatus.class);
+        for (OrderStatus s : OrderStatus.values()) counts.put(s, orderRepository.countByStatus(s));
+        return counts;
+    }
+
     @Transactional
     public OrderDtos.OrderResponse updateStatus(Long orderId, OrderStatus nextStatus) {
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        return move(order, nextStatus);
+    }
 
-        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.DELIVERED) {
-            throw new InvalidOrderStateException("Cannot change status of a " + order.getStatus() + " order");
+    // ---------- customer ----------
+    @Transactional
+    public OrderDtos.OrderResponse cancelOwnOrder(Long userId, Long orderId) {
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .filter(o -> o.getUser().getId().equals(userId))
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new InvalidOrderStateException("Only an order that is still pending can be cancelled. Please contact us.");
         }
+        return move(order, OrderStatus.CANCELLED);
+    }
 
-        if (nextStatus == OrderStatus.CANCELLED) {
-            for (OrderItem item : order.getItems()) {
+    // ---------- the one place where status rules live ----------
+    private OrderDtos.OrderResponse move(Order order, OrderStatus next) {
+        if (!order.getStatus().next().contains(next)) {
+            throw new InvalidOrderStateException("An order that is " + order.getStatus() + " cannot become " + next);
+        }
+        Payment payment = order.getPayment();
+
+        if (next == OrderStatus.CANCELLED) {
+            for (OrderItem item : order.getItems()) {            // the stock goes back to the shop
                 if (item.getVariant() != null) {
                     variantRepository.incrementStock(item.getVariant().getId(), item.getQuantity());
                 }
             }
-            if (order.getPayment() != null && order.getPayment().getStatus() == PaymentStatus.COMPLETED) {
-                order.getPayment().setStatus(PaymentStatus.REFUNDED);
-            }
+            if (payment != null && payment.getStatus() == PaymentStatus.COMPLETED) payment.setStatus(PaymentStatus.REFUNDED);
+            else if (payment != null && payment.getStatus() == PaymentStatus.PENDING) payment.setStatus(PaymentStatus.FAILED);
         }
 
-        if (nextStatus == OrderStatus.DELIVERED
-                && order.getPayment() != null
-                && order.getPayment().getMethod() == PaymentMethod.CASH_ON_DELIVERY
-                && order.getPayment().getStatus() == PaymentStatus.PENDING) {
-            order.getPayment().setStatus(PaymentStatus.COMPLETED);
-            order.getPayment().setPaidAt(LocalDateTime.now());
+        if (next == OrderStatus.DELIVERED && payment != null
+                && payment.getMethod() == PaymentMethod.CASH_ON_DELIVERY
+                && payment.getStatus() == PaymentStatus.PENDING) {   // the driver collected the cash
+            payment.setStatus(PaymentStatus.COMPLETED);
+            payment.setPaidAt(LocalDateTime.now());
         }
 
-        order.setStatus(nextStatus);
+        order.setStatus(next);
         return orderMapper.toResponse(order);
     }
+
 
     private String generateOrderNumber() {
         return "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();

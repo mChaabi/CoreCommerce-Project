@@ -72,6 +72,7 @@ public final class OrderDtos {
             LocalDateTime createdAt,
             AddressDtos.AddressResponse shippingAddress,
             List<OrderItemResponse> items,
-            PaymentSummaryResponse payment
+            PaymentSummaryResponse payment,
+            String customerEmail
     ) {}
 }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orders - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <h1>Orders</h1>
+    <div class="tabs">
+        <a class="pill" th:href="@{/admin/orders}" th:classappend="${selected == null} ? 'on'">All</a>
+        <a class="pill" th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s})}"
+           th:classappend="${selected == s} ? 'on'">
+            <span th:text="${s}"></span> <b class="badge" th:text="${counts.get(s)}">0</b>
+        </a>
+    </div>
+    <div class="box">
+        <p th:if="${#lists.isEmpty(orders)}">No orders here.</p>
+        <a class="trow orow" th:each="o : ${orders}" th:href="@{/admin/orders/{id}(id=${o.id()})}">
+            <strong th:text="${o.orderNumber()}"></strong>
+            <span><span th:text="${o.shippingAddress().fullName()}"></span><small th:text="${o.shippingAddress().city()}"></small></span>
+            <span th:text="${o.createdAt().toLocalDate()}"></span>
+            <b th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b>
+            <span th:text="${o.payment() != null} ? ${o.payment().status()} : '-'"></span>
+            <span class="tag" th:classappend="${o.status().name() == 'CANCELLED'} ? 'cancelled'" th:text="${o.status()}"></span>
+        </a>
+    </div>
+</main>
+</body>
+</html>

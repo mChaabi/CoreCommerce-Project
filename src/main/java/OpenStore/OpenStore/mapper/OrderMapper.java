@@ -58,7 +58,8 @@ public class OrderMapper {
                 order.getCreatedAt(),
                 addressMapper.toResponse(order.getAddress()),
                 itemResponses,
-                toPaymentSummary(order.getPayment())
+                toPaymentSummary(order.getPayment()),
+                order.getUser().getEmail()
         );
     }
 }

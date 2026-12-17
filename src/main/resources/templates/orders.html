@@ -1,18 +1,38 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My orders - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+ <title>My orders - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 <main>
-<h1>My orders</h1>
-<p th:if="${#lists.isEmpty(orders)}">No orders yet.</p>
-<div class="box" th:each="o : ${orders}">
- <strong th:text="${o.orderNumber()} + ' - ' + ${o.status()}"></strong>
- <p th:each="i : ${o.items()}" th:text="${i.productName()} + ' x ' + ${i.quantity()}"></p>
- <span class="price" th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></span>
-</div>
+ <h1>My orders</h1>
+ <p th:if="${#lists.isEmpty(orders)}">No orders yet. <a th:href="@{/}"><u>Start shopping</u></a></p>
+
+ <article class="box" th:each="o : ${orders}">
+  <div class="row between">
+   <strong th:text="${o.orderNumber()}"></strong>
+   <span class="tag" th:classappend="${o.status().name() == 'CANCELLED'} ? 'cancelled'" th:text="${o.status()}"></span>
+  </div>
+  <small th:text="'Placed on ' + ${o.createdAt().toLocalDate()}"></small>
+
+  <ol class="track" th:unless="${o.status().name() == 'CANCELLED'}">
+   <li th:each="s, i : ${steps}" th:classappend="${i.index <= o.status().ordinal()} ? 'done'" th:text="${s}"></li>
+  </ol>
+
+  <p th:each="i : ${o.items()}" th:text="${i.productName()} + ' × ' + ${i.quantity()}"></p>
+  <div class="row between">
+   <span>Pay on delivery · <b th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b></span>
+   <form th:if="${o.status().name() == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${o.id()})}"
+         method="post" data-confirm="Cancel this order?">
+    <button class="pill">Cancel order</button>
+   </form>
+  </div>
+ </article>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <script th:src="@{/js/shop.js}" defer></script>
-</body></html>
+<script>
+ document.querySelectorAll('form[data-confirm]').forEach(f => f.onsubmit = () => confirm(f.dataset.confirm));
+</script>
+</body>
+</html>

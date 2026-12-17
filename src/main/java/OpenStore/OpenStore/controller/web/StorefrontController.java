@@ -38,6 +38,12 @@ public class StorefrontController {
         return "index";
     }
 
+    @GetMapping("/login")
+    public String loginPage(Model model) {
+        model.addAttribute("products", productService.findAllActive());
+        return "login";
+    }
+
     @GetMapping("/products")
     public String productsPage(
             @RequestParam(required = false) String category,

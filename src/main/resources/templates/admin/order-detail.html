@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <a th:href="@{/admin/orders}">&larr; All orders</a>
+    <div class="row between">
+        <h1 th:text="${order.orderNumber()}"></h1>
+        <span class="tag" th:classappend="${order.status().name() == 'CANCELLED'} ? 'cancelled'" th:text="${order.status()}"></span>
+    </div>
+    <p class="ok" th:if="${ok}" th:text="${ok}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="box">
+        <h2>Items</h2>
+        <div class="row between" th:each="i : ${order.items()}">
+            <span th:text="${i.productName()} + ' × ' + ${i.quantity()}"></span>
+            <b th:text="'$' + ${#numbers.formatDecimal(i.lineTotal(), 1, 2)}"></b>
+        </div>
+        <div class="row between"><strong>Total</strong>
+            <span class="price" th:text="'$' + ${#numbers.formatDecimal(order.totalAmount(), 1, 2)}"></span></div>
+    </section>
+
+    <section class="box">
+        <h2>Deliver to</h2>
+        <p><strong th:text="${order.shippingAddress().fullName()}"></strong><br>
+            <span th:text="${order.shippingAddress().street()} + ', ' + ${order.shippingAddress().city()}
+                      + ' ' + ${order.shippingAddress().postalCode()} + ', ' + ${order.shippingAddress().country()}"></span></p>
+        <p><a th:href="'tel:' + ${order.shippingAddress().phone()}" th:text="${order.shippingAddress().phone()}"></a>
+            · <span th:text="${order.customerEmail()}"></span></p>
+        <p th:if="${order.payment() != null}">Payment:
+            <b th:text="${order.payment().method()} + ' · ' + ${order.payment().status()}"></b></p>
+    </section>
+
+    <section class="box" th:unless="${#lists.isEmpty(nextStatuses)}">
+        <h2>Update status</h2>
+        <div class="row" style="justify-content:flex-start">
+            <form th:each="s : ${nextStatuses}" th:action="@{/admin/orders/{id}/status(id=${order.id()})}" method="post"
+                  th:data-confirm="${s.name() == 'CANCELLED'} ? 'Cancel this order? The stock goes back to the shop.'">
+                <input type="hidden" name="status" th:value="${s}">
+                <button class="pill" th:classappend="${s.name() != 'CANCELLED'} ? 'buy'"
+                        th:text="${s.name() == 'CANCELLED'} ? 'Cancel order' : 'Mark as ' + ${s}"></button>
+            </form>
+        </div>
+    </section>
+</main>
+<script>
+    document.querySelectorAll('form[data-confirm]').forEach(f => f.onsubmit = () => confirm(f.dataset.confirm));
+</script>
+</body>
+</html>

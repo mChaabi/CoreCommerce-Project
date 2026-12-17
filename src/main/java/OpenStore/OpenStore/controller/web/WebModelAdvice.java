@@ -1,6 +1,8 @@
 package OpenStore.OpenStore.controller.web;
 
 import OpenStore.OpenStore.dto.CategoryDtos;
+import OpenStore.OpenStore.enums.OrderStatus;
+import OpenStore.OpenStore.repository.OrderRepository;
 import OpenStore.OpenStore.service.CategoryService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ import java.util.Map;
 public class WebModelAdvice {
 
     private final CategoryService categories;
+    private final OrderRepository orderRepository;
 
     @ModelAttribute("navCategories")
     public List<CategoryDtos.CategoryResponse> navCategories() {
@@ -39,5 +42,11 @@ public class WebModelAdvice {
     @ModelAttribute("isAdmin")
     public boolean isAdmin(Authentication auth) {
         return auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    @ModelAttribute("pendingOrders")
+    public long pendingOrders(Authentication auth) {
+        boolean admin = auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return admin ? orderRepository.countByStatus(OrderStatus.PENDING) : 0;
     }
 }

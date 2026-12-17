@@ -3,7 +3,9 @@ package OpenStore.OpenStore.repository;
 
 import OpenStore.OpenStore.entity.Order;
 import OpenStore.OpenStore.enums.OrderStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -29,4 +31,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             WHERE o.id = :orderId AND o.user.id = :userId
             """)
     Optional<Order> findUserOrderDetails(@Param("orderId") Long orderId, @Param("userId") Long userId);
+
+    List<Order> findAllByOrderByCreatedAtDesc();
+
+    long countByStatus(OrderStatus status);
+
+    // Locks the row, so two people changing the same order at once can't restock it twice
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id = :id")
+    Optional<Order> findByIdForUpdate(@Param("id") Long id);
 }
