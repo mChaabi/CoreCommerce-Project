@@ -1,0 +1,19 @@
+<th:block xmlns:th="http://www.thymeleaf.org">
+
+    <button type="button" class="heart" th:fragment="heart(id)" th:classappend="${wishIds.contains(id)} ? 'on'"
+            th:data-id="${id}" th:aria-pressed="${wishIds.contains(id)}" aria-label="Save to wishlist">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </button>
+
+    <article class="card" th:fragment="card(p)">
+        <th:block th:replace="~{fragments/card :: heart(${p.id()})}"></th:block>
+        <a th:href="@{/products/{id}(id=${p.id()})}">
+            <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
+            <small th:text="${p.categoryName()}"></small>
+            <strong th:text="${p.name()}"></strong>
+            <div class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></div>
+            <small class="low" th:if="${p.stockQty() <= 0}">Sold out</small>
+        </a>
+    </article>
+
+</th:block>

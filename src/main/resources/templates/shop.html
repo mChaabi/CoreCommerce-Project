@@ -71,7 +71,7 @@
         <section>
             <p th:if="${page.empty}" class="box">No products match. Try removing a filter.</p>
             <div class="grid">
-                <a class="card" th:each="p : ${page.content}" th:href="@{/products/{id}(id=${p.id()})}">
+                <th:block th:each="p : ${page.content}"><div th:replace="~{fragments/card :: card(${p})}"></div></th:block>
                     <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
                     <small th:text="${p.categoryName()}"></small>
                     <strong th:text="${p.name()}"></strong>

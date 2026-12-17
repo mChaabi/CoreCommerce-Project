@@ -9,7 +9,8 @@
  <div class="photo"><img th:src="${product.imageUrl()}" th:alt="${product.name()}"></div>
  <section>
   <small th:text="${product.categoryName()}"></small>
-  <h1 th:text="${product.name()}"></h1>
+  <h1><span th:text="${product.name()}"></span>
+   <th:block th:replace="~{fragments/card :: heart(${product.id()})}"></th:block></h1>
   <div class="price" th:text="'$' + ${#numbers.formatDecimal(product.price(), 1, 2)}"></div>
   <p th:text="${product.description()}"></p>
   <p th:text="${product.stockQty() > 0} ? ${product.stockQty()} + ' in stock' : 'Sold out'"></p>

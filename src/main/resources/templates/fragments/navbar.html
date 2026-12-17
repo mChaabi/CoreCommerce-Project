@@ -17,6 +17,8 @@
         <button type="button" class="pill" data-open="contact">Contact</button>
         <a class="pill" th:href="@{/orders}">My orders</a>
         <a class="pill" th:if="${isAdmin}" th:href="@{/admin/products}">Admin</a>
+        <a class="pill" th:href="@{/wishlist}" aria-label="Wishlist">♥ <b class="badge" id="wishCount"
+                                                                          th:text="${wishIds.size()}" th:hidden="${wishIds.isEmpty()}">0</b></a>
         <a class="pill" id="bagBtn" th:href="@{/cart}">Bag <b class="badge" id="bagCount" th:text="${bagCount}">0</b></a>
         <a class="pill buy" th:unless="${loggedIn}" th:href="@{/login}">Sign in</a>
         <form th:if="${loggedIn}" th:action="@{/logout}" method="post"><button class="pill">Sign out</button></form>

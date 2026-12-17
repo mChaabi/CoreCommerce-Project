@@ -109,3 +109,40 @@
         await send('/cart/add', Object.fromEntries(new FormData(f)));
     }));
 })();
+
+// 6. Wishlist hearts
+(() => {
+    const csrf = document.getElementById('csrf')?.value;          // token from the mini bag panel
+    const counter = document.getElementById('wishCount');
+
+    document.addEventListener('click', async e => {
+        const btn = e.target.closest('.heart');
+        if (!btn) return;
+        e.preventDefault();
+        const was = btn.classList.contains('on');
+        const show = on => document.querySelectorAll(`.heart[data-id="${btn.dataset.id}"]`).forEach(h => {
+            h.classList.toggle('on', on);
+            h.setAttribute('aria-pressed', on);
+        });
+        show(!was);                                                  // instant feedback
+        try {
+            const res = await fetch('/wishlist/toggle', {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'fetch' },
+                body: new URLSearchParams({ productId: btn.dataset.id })
+            });
+            if (!res.ok) throw new Error(res.status);
+            const { liked, count } = await res.json();
+            show(liked);
+            if (counter) { counter.textContent = count; counter.hidden = count === 0; }
+            if (liked) { btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 500); }
+            const card = btn.closest('[data-wishlist] .card');         // on the wishlist page, unliking removes the card
+            if (card && !liked) {
+                card.remove();
+                if (!document.querySelector('[data-wishlist] .card')) location.reload();
+            }
+        } catch (err) {
+            show(was);                                                 // something failed: undo
+        }
+    });
+})();

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My wishlist - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main data-wishlist>
+    <h1>My wishlist</h1>
+    <p class="box" th:if="${#lists.isEmpty(items)}">Nothing saved yet. Tap the heart on any product to keep it here.
+        <a th:href="@{/shop}"><u>Browse the shop</u></a></p>
+    <p class="box" th:if="${!loggedIn and !#lists.isEmpty(items)}">Sign in to keep your list on every device.
+        <a th:href="@{/login}"><u>Sign in</u></a></p>
+    <div class="grid">
+        <th:block th:each="p : ${items}"><div th:replace="~{fragments/card :: card(${p})}"></div></th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/shop.js}" defer></script>
+</body>
+</html>

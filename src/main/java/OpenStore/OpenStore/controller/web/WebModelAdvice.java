@@ -4,6 +4,8 @@ import OpenStore.OpenStore.dto.CategoryDtos;
 import OpenStore.OpenStore.enums.OrderStatus;
 import OpenStore.OpenStore.repository.OrderRepository;
 import OpenStore.OpenStore.service.CategoryService;
+import OpenStore.OpenStore.service.WishlistService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import java.security.Principal;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Data every page needs for the navbar and footer. */
 @ControllerAdvice
@@ -21,6 +24,7 @@ public class WebModelAdvice {
 
     private final CategoryService categories;
     private final OrderRepository orderRepository;
+    private final WishlistService wishlist;
 
     @ModelAttribute("navCategories")
     public List<CategoryDtos.CategoryResponse> navCategories() {
@@ -34,14 +38,20 @@ public class WebModelAdvice {
 
     @SuppressWarnings("unchecked")
     @ModelAttribute("bagCount")
-    public int bagCount(HttpSession session) {
-        var bag = (Map<Long, Integer>) session.getAttribute("bag");
+    public int bagCount(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        var bag = session == null ? null : (Map<Long, Integer>) session.getAttribute("bag");
         return bag == null ? 0 : bag.values().stream().mapToInt(Integer::intValue).sum();
     }
 
     @ModelAttribute("isAdmin")
     public boolean isAdmin(Authentication auth) {
         return auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    @ModelAttribute("wishIds")
+    public Set<Long> wishIds(Principal me, HttpServletRequest request) {
+        return wishlist.ids(me, request.getSession(false));
     }
 
     @ModelAttribute("pendingOrders")

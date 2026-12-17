@@ -206,3 +206,14 @@ body.lock{overflow:hidden}
 .dot input:focus-visible+span{outline:3px solid var(--gold)}
 .pager{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:32px}
 @media(max-width:900px){.shop{grid-template-columns:1fr}.filter-box{position:static}}
+
+/* ===== wishlist ===== */
+[hidden]{display:none!important}
+.card{position:relative}.card>a{display:block}
+.heart{position:absolute;top:18px;right:18px;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:#fffd;color:var(--ink);cursor:pointer;box-shadow:0 4px 14px #0002;backdrop-filter:blur(6px);transition:transform .35s cubic-bezier(.34,1.56,.64,1),color .2s}
+.heart svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:fill .2s}
+.heart:hover{transform:scale(1.15)}
+.heart.on{color:#c0392b}.heart.on svg{fill:currentColor}
+.heart.pop{animation:beat .5s}
+@keyframes beat{40%{transform:scale(1.4)}}
+h1 .heart{position:static;display:inline-grid;vertical-align:middle;margin-left:10px}
