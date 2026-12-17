@@ -190,3 +190,19 @@ body.lock{overflow:hidden}
 .end{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
 .link{padding:0;border:0;background:none;color:var(--brand);font-weight:600;cursor:pointer}
 .mfoot{position:sticky;bottom:0;margin-top:auto;display:grid;gap:12px;padding:16px 0 22px;background:#fff;border-top:1px solid var(--soft)}
+
+/* ===== shop page ===== */
+.shop{display:grid;grid-template-columns:260px 1fr;gap:32px;margin-top:20px}
+.filter-box{align-self:start;position:sticky;top:96px}
+.filter-box summary{display:inline-block;cursor:pointer;margin-bottom:12px}
+.filters{display:grid;gap:18px;padding:20px;border-radius:20px;background:#fff;box-shadow:var(--shadow)}
+.filters fieldset{border:0}.filters legend{margin-bottom:8px;font-weight:700}
+.filters label{display:block}.filters .sizes label{display:inline-block}
+.filters select,.filters input[type=number]{width:100%}
+.dot{position:relative}.dot input{position:absolute;opacity:0;inset:0}
+.dot span{display:block;width:30px;height:30px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--soft);cursor:pointer;transition:transform .2s}
+.dot:hover span{transform:scale(1.12)}
+.dot input:checked+span{box-shadow:0 0 0 3px var(--brand)}
+.dot input:focus-visible+span{outline:3px solid var(--gold)}
+.pager{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:32px}
+@media(max-width:900px){.shop{grid-template-columns:1fr}.filter-box{position:static}}

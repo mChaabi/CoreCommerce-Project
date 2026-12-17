@@ -7,11 +7,12 @@
                 th:selected="${selectedCategory == c.slug()}">Boots</option>
     </select>
 
-    <form class="search" th:action="@{/}">
+    <form class="search" th:action="@{/shop}">
         <input name="q" type="search" placeholder="Search products" th:value="${searchQuery}">
     </form>
 
     <nav>
+        <a class="pill" th:href="@{/shop}">Shop</a>
         <a class="pill" th:href="@{/#about}" data-about>About</a>
         <button type="button" class="pill" data-open="contact">Contact</button>
         <a class="pill" th:href="@{/orders}">My orders</a>

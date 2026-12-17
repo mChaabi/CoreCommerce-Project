@@ -55,11 +55,12 @@
 <section class="sec" id="shop">
     <h2 th:text="${#lists.size(products)} + ' products'">Products</h2>
     <div class="grid">
-        <a class="card" th:each="p : ${products}" th:href="@{/products/{id}(id=${p.id()})}">
+        <a class="card" th:each="p, s : ${products}" th:if="${s.index < 8}"th:href="@{/products/{id}(id=${p.id()})}">
             <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
             <small th:text="${p.categoryName()}"></small><strong th:text="${p.name()}"></strong>
             <div class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(),1,2)}"></div>
         </a>
+        <p style="text-align:center;margin-top:24px"><a class="pill buy" th:href="@{/shop}">See all products</a></p>
     </div>
 </section>
 

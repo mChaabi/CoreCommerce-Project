@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - Veloura'">Shop - Veloura</title>
+    <link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+
+<main>
+    <div class="row between">
+        <h1 th:text="${title}">All products</h1>
+        <p><b th:text="${page.totalElements}">0</b> products</p>
+    </div>
+    <div class="tabs">
+        <a class="pill" th:href="@{/shop}" th:classappend="${category.isBlank()} ? 'on'">All</a>
+        <a class="pill" th:each="c : ${navCategories}" th:href="@{/shop(category=${c.slug()})}"
+           th:text="${c.name()}" th:classappend="${category == c.slug()} ? 'on'">Boots</a>
+    </div>
+
+    <div class="shop">
+        <details class="filter-box" id="filterBox" open>
+            <summary class="pill">Filters</summary>
+            <form class="filters" id="filters" method="get" th:action="@{/shop}">
+                <input type="hidden" name="q" th:value="${q}">
+                <input type="hidden" name="category" th:value="${category}">
+
+                <label>Sort by
+                    <select name="sort">
+                        <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+                        <option value="price_asc" th:selected="${sort == 'price_asc'}">Price: low to high</option>
+                        <option value="price_desc" th:selected="${sort == 'price_desc'}">Price: high to low</option>
+                        <option value="name" th:selected="${sort == 'name'}">Name A to Z</option>
+                    </select>
+                </label>
+
+                <fieldset>
+                    <legend>Price</legend>
+                    <div class="row" style="justify-content:flex-start">
+                        <input type="number" name="min" min="0" step="1" th:value="${min}"
+                               th:placeholder="${facets.minPrice() != null} ? ${#numbers.formatDecimal(facets.minPrice(), 1, 0)} : 'Min'">
+                        <input type="number" name="max" min="0" step="1" th:value="${max}"
+                               th:placeholder="${facets.maxPrice() != null} ? ${#numbers.formatDecimal(facets.maxPrice(), 1, 0)} : 'Max'">
+                    </div>
+                </fieldset>
+
+                <fieldset th:unless="${#lists.isEmpty(facets.sizes())}">
+                    <legend>Size</legend>
+                    <div class="sizes">
+                        <label class="size" th:each="s : ${facets.sizes()}">
+                            <input type="checkbox" name="size" th:value="${s}" th:checked="${selectedSizes.contains(s)}">
+                            <span th:text="${s}">38</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset th:unless="${#lists.isEmpty(facets.colors())}">
+                    <legend>Colour</legend>
+                    <div class="sizes">
+                        <label class="dot" th:each="c : ${facets.colors()}" th:title="${c.name()}">
+                            <input type="checkbox" name="color" th:value="${c.name()}" th:checked="${selectedColors.contains(c.name())}">
+                            <span th:style="'background:' + ${c.hex() ?: '#cccccc'}"></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <button class="pill buy">Apply</button>
+                <a class="link" th:if="${filtered or sort != 'newest'}" th:href="@{/shop(category=${category})}">Clear all</a>
+            </form>
+        </details>
+
+        <section>
+            <p th:if="${page.empty}" class="box">No products match. Try removing a filter.</p>
+            <div class="grid">
+                <a class="card" th:each="p : ${page.content}" th:href="@{/products/{id}(id=${p.id()})}">
+                    <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
+                    <small th:text="${p.categoryName()}"></small>
+                    <strong th:text="${p.name()}"></strong>
+                    <div class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></div>
+                    <small class="low" th:if="${p.stockQty() <= 0}">Sold out</small>
+                </a>
+            </div>
+
+            <div class="pager" th:unless="${page.empty}">
+                <a class="pill" th:if="${page.hasPrevious()}" th:href="${base + '&page=' + (page.number - 1)}">‹ Previous</a>
+                <span>Showing <b id="shown" th:text="${page.number * page.size + page.numberOfElements}">12</b>
+              of <span th:text="${page.totalElements}">40</span></span>
+                <a class="pill buy" id="more" th:if="${page.hasNext()}" th:href="${base + '&page=' + (page.number + 1)}">Load more</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/shop.js}" defer></script>
+<script th:inline="none">
+    const filters = document.getElementById('filters');
+    filters.addEventListener('change', () => filters.requestSubmit());          // filter as soon as something changes
+    if (innerWidth < 900) document.getElementById('filterBox').open = false;     // closed on phones
+
+    document.addEventListener('click', async e => {                              // "Load more" without leaving the page
+        const link = e.target.closest('#more');
+        if (!link) return;
+        e.preventDefault();
+        link.textContent = 'Loading…';
+        try {
+            const html = await (await fetch(link.href)).text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            document.querySelector('.grid').append(...doc.querySelectorAll('.grid .card'));
+            document.getElementById('shown').textContent = document.querySelectorAll('.grid .card').length;
+            const next = doc.getElementById('more');
+            if (next) { link.href = next.href; link.textContent = 'Load more'; } else link.remove();
+        } catch (err) {
+            location.href = link.href;
+        }
+    });
+</script>
+</body>
+</html>

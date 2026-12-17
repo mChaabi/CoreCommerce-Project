@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**", "/api/v1/products/low-stock").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/products/**", "/api/v1/categories/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/users/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/shop").permitAll()
                         .requestMatchers("/api/**").hasRole("ADMIN")
                         .requestMatchers("/", "/products/**", "/cart/**", "/contact", "/register", "/login",
                                 "/css/**", "/js/**", "/images/**", "/uploads/**", "/error").permitAll()

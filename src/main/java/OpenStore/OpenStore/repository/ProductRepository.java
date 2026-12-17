@@ -1,15 +1,26 @@
 package OpenStore.OpenStore.repository;
 
 import OpenStore.OpenStore.entity.Product;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
+
+    @EntityGraph(attributePaths = "category")
+    Page<Product> findAll(Specification<Product> spec, Pageable pageable);
+
+    @Query("select min(p.price) from Product p where p.active = true")
+    BigDecimal findMinPrice();
+
+    @Query("select max(p.price) from Product p where p.active = true")
+    BigDecimal findMaxPrice();
 
     Optional<Product> findBySku(String sku);
 
