@@ -2,6 +2,7 @@ package OpenStore.OpenStore.controller.web;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -23,6 +24,9 @@ public class ContactController {
         }
         return "redirect:/";
     }
+
+    @GetMapping("/help")
+    public String help() { return "help"; }
 
     // Stops a visitor from forging extra log lines
     private static String clean(String s) {

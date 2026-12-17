@@ -15,18 +15,6 @@
     }
     if (still) return;
 
-    // 2. 3D tilt on product cards (the home page has its own tilt code)
-    if (!document.querySelector('.stage')) {
-        document.querySelectorAll('.card').forEach(c => {
-            c.onpointermove = e => {
-                const r = c.getBoundingClientRect();
-                c.style.transform = `perspective(800px) rotateY(${((e.clientX - r.left) / r.width - .5) * 14}deg)`
-                    + ` rotateX(${(.5 - (e.clientY - r.top) / r.height) * 14}deg)`;
-            };
-            c.onpointerleave = () => c.style.transform = '';
-        });
-    }
-
     // 3. Reveal on scroll, left to right
     if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(entries => entries.forEach(e => {
@@ -54,7 +42,6 @@
     });
     if (location.hash === '#about') setTimeout(show, 400);
 })();
-
 
 // 5. Mini bag: slides in from the right
 (() => {
@@ -145,4 +132,61 @@
             show(was);                                                 // something failed: undo
         }
     });
+})();
+
+// 2. 3D tilt and shine on every product card, also cards added later by "Load more"
+(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let current = null;
+    const reset = () => { if (current) { current.style.transform = ''; current.style.setProperty('--go', 0); current = null; } };
+    document.addEventListener('pointermove', e => {
+        const c = e.pointerType === 'touch' ? null : e.target.closest?.('.card');
+        if (current && current !== c) reset();
+        if (!c) return;
+        current = c;
+        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.style.transform = `perspective(800px) rotateY(${(x - .5) * 14}deg) rotateX(${(.5 - y) * 14}deg)`;
+        c.style.setProperty('--gx', x * 100 + '%'); c.style.setProperty('--gy', y * 100 + '%'); c.style.setProperty('--go', 1);
+    });
+    document.documentElement.addEventListener('mouseleave', reset);
+})();
+
+// 7. FAQ accordion
+document.querySelectorAll('.qa button').forEach(b => b.onclick = () => {
+    const open = b.parentElement.classList.toggle('open');
+    b.setAttribute('aria-expanded', open);
+});
+
+// 8. 3D product viewer: hover tilt, drag to turn, snap to a face
+(() => {
+    const card = document.getElementById('vCard');
+    if (!card) return;
+    const glare = card.querySelector('.glare');
+    let base = 0, tiltX = 0, tiltY = 0, startX = 0, startBase = 0, drag = false, timer;
+    const paint = () => { card.style.setProperty('--ry', base + tiltY + 'deg'); card.style.setProperty('--rx', tiltX + 'deg'); };
+    const settle = change => {
+        card.classList.add('settle'); change(); paint();
+        clearTimeout(timer); timer = setTimeout(() => card.classList.remove('settle'), 950);
+    };
+
+    card.addEventListener('pointerdown', e => {
+        drag = true; startX = e.clientX; startBase = base; tiltX = tiltY = 0;
+        card.setPointerCapture(e.pointerId); card.classList.remove('settle'); card.classList.add('drag');
+    });
+    card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        glare.style.setProperty('--gx', x * 100 + '%'); glare.style.setProperty('--gy', y * 100 + '%'); glare.style.setProperty('--go', .9);
+        if (drag) base = startBase + (e.clientX - startX) * .6;
+        else { tiltY = (x - .5) * 16; tiltX = (.5 - y) * 10; }
+        paint();
+    });
+    const release = () => {
+        if (!drag) return;
+        drag = false; card.classList.remove('drag');
+        settle(() => { base = Math.round(base / 180) * 180; tiltX = tiltY = 0; });
+    };
+    card.addEventListener('pointerup', release);
+    card.addEventListener('pointercancel', release);
+    card.addEventListener('pointerleave', () => { glare.style.setProperty('--go', 0); if (!drag) settle(() => { tiltX = tiltY = 0; }); });
+    document.getElementById('vFlip').onclick = () => settle(() => { base += 180; });
 })();

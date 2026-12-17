@@ -8,6 +8,7 @@ import OpenStore.OpenStore.service.WishlistService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -25,6 +26,12 @@ public class WebModelAdvice {
     private final CategoryService categories;
     private final OrderRepository orderRepository;
     private final WishlistService wishlist;
+
+    @Value("${shop.whatsapp}") private String whatsapp;
+    @Value("${shop.return-days:3}") private int returnDays;
+
+    @ModelAttribute("whatsapp") public String whatsapp() { return whatsapp; }
+    @ModelAttribute("returnDays") public int returnDays() { return returnDays; }
 
     @ModelAttribute("navCategories")
     public List<CategoryDtos.CategoryResponse> navCategories() {

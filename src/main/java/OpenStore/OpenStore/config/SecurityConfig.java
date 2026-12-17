@@ -37,9 +37,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/users/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/shop").permitAll()
                         .requestMatchers("/api/**").hasRole("ADMIN")
-                        .requestMatchers("/", "/products/**", "/wishlist/**","/cart/**", "/contact", "/register", "/login",
+                        .requestMatchers("/", "/products/**","/help", "/wishlist/**","/cart/**", "/contact", "/register", "/login",
                                 "/css/**", "/js/**", "/images/**", "/uploads/**", "/error").permitAll()
                         .anyRequest().authenticated()
+                        .requestMatchers(HttpMethod.POST, "/products/*/reviews").authenticated()
                 )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(basicAuthCall, register))
                 .httpBasic(Customizer.withDefaults())

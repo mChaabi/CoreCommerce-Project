@@ -29,4 +29,9 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
             @Param("productId") Long productId,
             @Param("excludedStatus") OrderStatus excludedStatus
     );
+
+    @Query("select count(oi) > 0 from OrderItem oi where oi.order.user.id = :userId " +
+            "and oi.product.id = :productId and oi.order.status = :status")
+    boolean hasReceived(@Param("userId") Long userId, @Param("productId") Long productId,
+                        @Param("status") OrderStatus status);
 }

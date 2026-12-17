@@ -217,3 +217,47 @@ body.lock{overflow:hidden}
 .heart.pop{animation:beat .5s}
 @keyframes beat{40%{transform:scale(1.4)}}
 h1 .heart{position:static;display:inline-grid;vertical-align:middle;margin-left:10px}
+
+/* ===== trust: WhatsApp, FAQ, reviews ===== */
+.wa{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:99px;background:#1f9d55;color:#fff;font-weight:700;box-shadow:0 10px 30px #1f9d5566;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.wa:hover{transform:translateY(-4px) scale(1.05)}
+.wa svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.wa::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2px solid #1f9d55;animation:ping 2.6s infinite}
+@keyframes ping{70%,100%{scale:1.35;opacity:0}}
+@media(max-width:600px){.wa span{display:none}.wa{padding:14px}}
+
+.faq{display:grid;gap:10px;max-width:760px;margin-top:16px}
+.qa{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.qa button{width:100%;padding:18px 22px;border:0;background:none;text-align:left;font-weight:700;cursor:pointer;display:flex;justify-content:space-between}
+.qa button::after{content:'+';font-size:1.4rem;line-height:1;transition:rotate .4s}
+.qa.open button::after{rotate:135deg}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1)}
+.ans>div{overflow:hidden}.ans p{padding:0 22px 20px}
+.qa.open .ans{grid-template-rows:1fr}
+
+.stars{--r:0;display:inline-block;letter-spacing:2px;background:linear-gradient(90deg,var(--gold) calc(var(--r) / 5 * 100%),var(--soft) 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars::before{content:'★★★★★'}
+.rate{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end}
+.rate label{position:relative;cursor:pointer;font-size:2.2rem;line-height:1}
+.rate input{position:absolute;opacity:0}.rate span{color:var(--soft);transition:color .2s,transform .2s}
+.rate label:hover span,.rate label:hover~label span,.rate label:has(input:checked) span,.rate label:has(input:checked)~label span{color:var(--gold)}
+.rate label:hover span{transform:scale(1.25)}
+.rate label:has(input:focus-visible) span{outline:3px solid var(--gold)}
+.review{max-width:760px}
+
+.card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#ffffff77,transparent 50%);opacity:var(--go,0);transition:opacity .3s}
+
+.viewer3d{position:relative;display:grid;justify-items:center;gap:18px;perspective:1400px;touch-action:pan-y;user-select:none}
+.v-card{position:relative;width:min(380px,82vw);aspect-ratio:4/5;transform-style:preserve-3d;cursor:grab;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s;animation:vfloat 5s ease-in-out infinite}
+.v-card.settle{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.v-card.drag{cursor:grabbing;transition:none}
+@keyframes vfloat{50%{translate:0 -10px}}
+.v-face{position:absolute;inset:0;overflow:hidden;border:6px solid #fff;border-radius:999px 999px 24px 24px;background:#fff;box-shadow:0 40px 60px #0f4c3a40;backface-visibility:hidden}
+.v-front img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),#ffffffaa,transparent 55%);mix-blend-mode:soft-light;opacity:var(--go,0);transition:opacity .3s}
+.v-back{transform:rotateY(180deg);padding:90px 28px 28px;background:linear-gradient(160deg,#fff,var(--soft));text-align:center}
+.v-back ul{list-style:none;display:grid;gap:6px;margin-top:16px}
+.v-shadow{position:absolute;bottom:62px;width:58%;height:26px;border-radius:50%;background:radial-gradient(#0f4c3a66,transparent 70%);filter:blur(4px);animation:vshadow 5s ease-in-out infinite}
+@keyframes vshadow{50%{scale:.85 1;opacity:.6}}
+.v-controls{display:grid;justify-items:center;gap:6px}
+@media(prefers-reduced-motion:reduce){.v-card,.v-shadow,.wa::after{animation:none}}

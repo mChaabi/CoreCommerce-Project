@@ -1,0 +1,13 @@
+<div th:fragment="viewer(p)" class="viewer3d" id="viewer3d" xmlns:th="http://www.thymeleaf.org">
+    <div class="v-shadow"></div>
+    <div class="v-card" id="vCard" title="Drag to turn">
+        <div class="v-face v-front"><img th:src="${p.imageUrl()}" th:alt="${p.name()}" draggable="false"><span class="glare"></span></div>
+        <div class="v-face v-back">
+            <h3>Details</h3>
+            <p th:text="${p.description()}"></p>
+            <ul><li>Reference <b th:text="${p.sku()}"></b></li><li>Pay on delivery</li>
+                <li>Return within <b th:text="${returnDays}">3</b> days</li></ul>
+        </div>
+    </div>
+    <div class="v-controls"><button type="button" class="pill" id="vFlip">Turn around</button><small>or drag the photo</small></div>
+</div>

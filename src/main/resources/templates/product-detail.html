@@ -6,7 +6,7 @@
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 <main>
 <div class="detail">
- <div class="photo"><img th:src="${product.imageUrl()}" th:alt="${product.name()}"></div>
+ <th:block th:replace="~{fragments/viewer :: viewer(${product})}"></th:block>
  <section>
   <small th:text="${product.categoryName()}"></small>
   <h1><span th:text="${product.name()}"></span>
@@ -31,8 +31,41 @@
     <button class="pill" th:disabled="${#lists.isEmpty(variants)}">Add to bag</button>
    </div>
   </form>
+  <p>↩ Return it within <b th:text="${returnDays}">3</b> days after delivery.</p>
+  <a class="pill" target="_blank" rel="noopener"
+     th:href="@{https://wa.me/{n}(n=${whatsapp},text=${'Hello Veloura, I have a question about ' + product.name()})}">Ask on WhatsApp</a>
  </section>
 </div>
+ <section class="sec reviews" id="reviews">
+  <div class="row between">
+   <h2>Reviews</h2>
+   <span th:if="${reviewPanel.summary().count() > 0}">
+      <span class="stars" th:style="'--r:' + ${reviewPanel.summary().average()}"></span>
+      <b th:text="${#numbers.formatDecimal(reviewPanel.summary().average(), 1, 1)}">4.5</b>
+      (<span th:text="${reviewPanel.summary().count()}">2</span>)
+    </span>
+  </div>
+
+  <form class="box fields" th:if="${reviewPanel.canReview()}"
+        th:action="@{/products/{id}/reviews(id=${product.id()})}" method="post">
+   <div class="rate" role="radiogroup" aria-label="Rating">
+    <label th:each="n : ${#numbers.sequence(5, 1)}"><input type="radio" name="rating" th:value="${n}" required><span>★</span></label>
+   </div>
+   <textarea name="comment" maxlength="1000" placeholder="Tell others about the size, the quality, the delivery"></textarea>
+   <button class="pill buy">Send review</button>
+  </form>
+  <p class="box" th:unless="${reviewPanel.canReview()}" th:text="${reviewPanel.note()}"></p>
+
+  <article class="box review" th:each="r : ${reviewPanel.items()}">
+   <div class="row between"><strong th:text="${r.author()}"></strong><small th:text="${r.date()}"></small></div>
+   <span class="stars" th:style="'--r:' + ${r.rating()}"></span> <span class="tag">Verified purchase</span>
+   <p th:text="${r.comment()}"></p>
+   <form th:if="${isAdmin}" th:action="@{/admin/reviews/{id}/delete(id=${r.id()})}" method="post">
+    <input type="hidden" name="productId" th:value="${product.id()}"><button class="link">Delete review</button>
+   </form>
+  </article>
+  <p th:if="${#lists.isEmpty(reviewPanel.items())}">No reviews yet.</p>
+ </section>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <script th:inline="none">
