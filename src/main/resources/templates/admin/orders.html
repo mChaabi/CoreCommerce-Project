@@ -6,6 +6,7 @@
 <header th:replace="~{fragments/admin-nav :: adminnav}"></header>
 <main>
     <h1>Orders</h1>
+    <a class="pill" th:href="@{/admin/orders/slips(status=CONFIRMED)}" target="_blank">Print all confirmed slips</a>
     <div class="tabs">
         <a class="pill" th:href="@{/admin/orders}" th:classappend="${selected == null} ? 'on'">All</a>
         <a class="pill" th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s})}"

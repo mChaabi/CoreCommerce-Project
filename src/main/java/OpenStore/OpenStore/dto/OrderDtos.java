@@ -74,6 +74,9 @@ public final class OrderDtos {
             AddressDtos.AddressResponse shippingAddress,
             List<OrderItemResponse> items,
             PaymentSummaryResponse payment,
-            String customerEmail
-    ) {}
+            String customerEmail,
+            BigDecimal deliveryFee
+    ) {public BigDecimal subtotal() { return totalAmount.subtract(deliveryFee); }}
+
+
 }

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Invoice ' + ${number}">Invoice</title>
+    <link rel="stylesheet" th:href="@{/css/shop.css}"><link rel="stylesheet" th:href="@{/css/print.css}"></head>
+<body class="sheetpage">
+<div class="toolbar">
+    <a class="pill" th:href="@{${back}}">← Back</a>
+    <button class="pill buy" onclick="print()">Print or save as PDF</button>
+</div>
+
+<article class="invoice">
+    <div class="band"></div>
+    <div class="stamp" th:classappend="${stamp.css()}" th:text="${stamp.text()}">PAID</div>
+
+    <div class="inv-head">
+        <div>
+            <span class="logo" th:text="${company.name()}">Veloura</span>
+            <small th:if="${!company.address().isEmpty()}" th:text="${company.address()}"></small>
+            <small th:if="${!company.phone().isEmpty()}" th:text="${company.phone()}"></small>
+            <small th:if="${!company.email().isEmpty()}" th:text="${company.email()}"></small>
+            <small th:if="${!company.taxId().isEmpty()}" th:text="'ICE / Tax ID: ' + ${company.taxId()}"></small>
+        </div>
+        <div class="right"><h1>INVOICE</h1><b th:text="${number}">F-2026-000001</b></div>
+    </div>
+
+    <div class="meta">
+        <div><small>Invoice date</small><b th:text="${date}"></b></div>
+        <div><small>Order</small><b th:text="${order.orderNumber()}"></b></div>
+        <div><small>Payment</small><b th:text="${order.payment() != null} ? ${order.payment().method()} : '-'"></b></div>
+        <div><small>Status</small><b th:text="${order.status()}"></b></div>
+    </div>
+
+    <div class="parties">
+        <div>
+            <small>Billed to</small>
+            <b th:text="${order.shippingAddress().fullName()}"></b>
+            <span th:text="${order.shippingAddress().street()}"></span>
+            <span th:text="${order.shippingAddress().city() + ', ' + order.shippingAddress().country()}"></span>
+            <span th:text="${order.shippingAddress().phone()}"></span>
+            <span th:text="${order.customerEmail()}"></span>
+        </div>
+    </div>
+
+    <table class="lines">
+        <thead><tr><th>Description</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+        <tr th:each="i, s : ${order.items()}" th:style="'--i:' + ${s.index}">
+            <td><b th:text="${i.productName()}"></b>
+                <small th:if="${!i.label().isEmpty()}" th:text="${i.label()}"></small>
+                <small th:text="'Ref. ' + ${i.sku()}"></small></td>
+            <td class="num" th:text="'$' + ${#numbers.formatDecimal(i.unitPrice(), 1, 2)}"></td>
+            <td class="num" th:text="${i.quantity()}"></td>
+            <td class="num" th:text="'$' + ${#numbers.formatDecimal(i.lineTotal(), 1, 2)}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <div><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(order.subtotal(), 1, 2)}"></span></div>
+        <div><span>Delivery</span>
+            <span th:text="${order.deliveryFee().signum() == 0} ? 'Free' : '$' + ${#numbers.formatDecimal(order.deliveryFee(), 1, 2)}"></span></div>
+        <div class="muted" th:if="${vat.signum() > 0}">
+            <span th:text="'Including VAT ' + ${vatPercent} + '%'"></span>
+            <span th:text="'$' + ${#numbers.formatDecimal(vat, 1, 2)}"></span></div>
+        <div class="grand"><span>Total</span>
+            <b th:data-count="${order.totalAmount()}" th:text="'$' + ${#numbers.formatDecimal(order.totalAmount(), 1, 2)}">$0.00</b></div>
+    </div>
+
+    <div class="thanks">
+        <p>Thank you for shopping with us.<br>Payment is made in cash to the courier on delivery.</p>
+        <p class="right">Returns accepted within <span th:text="${returnDays}">3</span> days after delivery.</p>
+    </div>
+</article>
+
+<script>
+    const money = n => '$' + n.toFixed(2);
+    const totals = document.querySelectorAll('[data-count]');
+    let printing = false;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {      // the total counts up after the paper lands
+        const start = performance.now() + 900;
+        totals.forEach(el => {
+            const to = +el.dataset.count;
+            const tick = now => {
+                if (printing) return;
+                const k = Math.min(1, Math.max(0, (now - start) / 1000));
+                el.textContent = money(to * (1 - Math.pow(1 - k, 3)));
+                if (k < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+    addEventListener('beforeprint', () => { printing = true; totals.forEach(el => el.textContent = money(+el.dataset.count)); });
+    addEventListener('afterprint', () => { printing = false; });
+</script>
+</body>
+</html>

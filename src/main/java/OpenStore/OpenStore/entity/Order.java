@@ -48,4 +48,7 @@ public class Order {
 
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private Payment payment;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal deliveryFee;
 }

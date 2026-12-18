@@ -31,7 +31,9 @@
   </ul>
 
   <div class="order-foot">
+   <a class="pill" target="_blank" th:href="@{/orders/{id}/invoice(id=${o.id()})}">Invoice</a>
    <div><small>Deliver to</small><span th:text="${o.shippingAddress().fullName() + ', ' + o.shippingAddress().city()}"></span></div>
+   <div><small>Delivery</small><span th:text="${o.deliveryFee().signum() == 0} ? 'Free' : '$' + ${#numbers.formatDecimal(o.deliveryFee(), 1, 2)}"></span></div>
    <div><small>Payment</small><span>Pay on delivery</span></div>
    <div><small>Total</small><b class="price" th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b></div>
    <form th:if="${o.status().name() == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${o.id()})}"

@@ -1,6 +1,7 @@
 package OpenStore.OpenStore.service;
 
 import OpenStore.OpenStore.dto.OrderDtos;
+import OpenStore.OpenStore.dto.OrderPlacedEvent;
 import OpenStore.OpenStore.entity.*;
 import OpenStore.OpenStore.enums.OrderStatus;
 import OpenStore.OpenStore.enums.PaymentMethod;
@@ -13,6 +14,7 @@ import OpenStore.OpenStore.repository.OrderRepository;
 import OpenStore.OpenStore.repository.ProductRepository;
 import OpenStore.OpenStore.repository.ProductVariantRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +36,8 @@ public class OrderService {
     private final AddressService addressService;
     private final OrderMapper orderMapper;
     private final ProductVariantRepository variantRepository;
+    private final DeliveryService delivery;
+    private final ApplicationEventPublisher events;
 
     public List<OrderDtos.OrderResponse> findUserOrders(Long userId) {
         return orderRepository.findByUser_IdOrderByCreatedAtDesc(userId).stream()
@@ -79,7 +83,10 @@ public class OrderService {
                     .quantity(itemReq.quantity()).unitPrice(product.getPrice())
                     .build());
         }
-        order.setTotalAmount(computedTotal);
+        BigDecimal fee = delivery.feeFor(shippingAddress.getCity(), computedTotal);
+        BigDecimal total = computedTotal.add(fee);
+        order.setDeliveryFee(fee);
+        order.setTotalAmount(total);
 
         PaymentStatus initialPaymentStatus = request.paymentMethod() == PaymentMethod.CASH_ON_DELIVERY
                 ? PaymentStatus.PENDING
@@ -95,7 +102,9 @@ public class OrderService {
         order.setPayment(payment);
 
         Order saved = orderRepository.save(order);
-        return orderMapper.toResponse(saved);
+        var response = orderMapper.toResponse(saved);
+        events.publishEvent(new OrderPlacedEvent(response));
+        return response;
     }
 
 

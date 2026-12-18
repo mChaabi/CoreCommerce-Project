@@ -26,8 +26,9 @@
                 <b th:text="'$' + ${#numbers.formatDecimal(i.lineTotal(), 1, 2)}"></b>
             </li>
         </ul>
-        <div class="row between"><strong>Total</strong>
-            <span class="price" th:text="'$' + ${#numbers.formatDecimal(order.totalAmount(), 1, 2)}"></span></div>
+        <div class="row between"><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(order.subtotal(), 1, 2)}"></span></div>
+        <div class="row between"><span>Delivery</span><span th:text="${order.deliveryFee().signum() == 0} ? 'Free' : '$' + ${#numbers.formatDecimal(order.deliveryFee(), 1, 2)}"></span></div>
+        <div class="row between"><strong>Total to collect</strong><span class="price" th:text="'$' + ${#numbers.formatDecimal(order.totalAmount(), 1, 2)}"></span></div>
     </section>
 
     <section class="box">
@@ -50,6 +51,10 @@
                 <button class="pill" th:classappend="${s.name() != 'CANCELLED'} ? 'buy'"
                         th:text="${s.name() == 'CANCELLED'} ? 'Cancel order' : 'Mark as ' + ${s}"></button>
             </form>
+            <div class="row" style="justify-content:flex-start">
+                <a class="pill" th:href="@{/admin/orders/{id}/slip(id=${order.id()})}" target="_blank">Delivery slip</a>
+                <a class="pill" th:href="@{/admin/orders/{id}/invoice(id=${order.id()})}" target="_blank">Invoice</a>
+            </div>
         </div>
     </section>
 </main>

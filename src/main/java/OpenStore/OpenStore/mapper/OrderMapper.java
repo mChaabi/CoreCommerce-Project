@@ -54,7 +54,8 @@ public class OrderMapper {
                 addressMapper.toResponse(order.getAddress()),
                 itemResponses,
                 toPaymentSummary(order.getPayment()),
-                order.getUser().getEmail()
+                order.getUser().getEmail(),
+                order.getDeliveryFee() == null ? BigDecimal.ZERO : order.getDeliveryFee()
         );
     }
 }

@@ -28,6 +28,7 @@ public class ShopController {
     private final OrderService orders;
     private final AddressService addresses;
     private final UserService users;
+    private final DeliveryService delivery;
 
     public record Line(ProductDtos.ProductResponse p, ProductDtos.VariantResponse v, int qty) {
         public BigDecimal total() { return p.price().multiply(BigDecimal.valueOf(qty)); }
@@ -53,7 +54,7 @@ public class ShopController {
 
     private Map<Long, Integer> bag(HttpSession session) { return items(session, false); }
 
-    private void fill(HttpSession session, Model model, boolean now) {
+    private BigDecimal fill(HttpSession session, Model model, boolean now) {
         var lines = new ArrayList<Line>();
         for (var it = items(session, now).entrySet().iterator(); it.hasNext(); ) {
             var entry = it.next();
@@ -65,8 +66,12 @@ public class ShopController {
             }
         }
         model.addAttribute("lines", lines);
-        model.addAttribute("count", lines.stream().mapToInt(Line::qty).sum());
-        model.addAttribute("total", lines.stream().map(Line::total).reduce(BigDecimal.ZERO, BigDecimal::add));
+        BigDecimal subtotal = lines.stream().map(Line::total).reduce(BigDecimal.ZERO, BigDecimal::add);
+        model.addAttribute("total", subtotal);
+        model.addAttribute("freeFrom", delivery.getFreeFrom());
+        model.addAttribute("remaining", delivery.remainingForFree(subtotal));
+        model.addAttribute("progress", delivery.progress(subtotal));
+        return subtotal;
     }
 
     // Called by JavaScript: send back only the bag panel. A normal form post still redirects.

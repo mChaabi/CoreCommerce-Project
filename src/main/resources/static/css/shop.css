@@ -319,3 +319,8 @@ h1 .heart{position:static;display:inline-grid;vertical-align:middle;margin-left:
 .bar-name{display:block;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7}
 body.has-bar .wa{bottom:88px}
 @media(max-width:900px){.pd-grid{grid-template-columns:1fr;gap:28px}.pd-media{position:static}.buybar{display:flex}}
+
+.ship{padding:14px 0;border-bottom:1px solid var(--soft);font-size:.92rem}
+.ship .bar{height:8px;margin-top:8px;overflow:hidden;border-radius:99px;background:var(--soft)}
+.ship .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--gold));animation:grow .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes grow{from{width:0}}

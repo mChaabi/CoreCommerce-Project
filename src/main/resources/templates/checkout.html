@@ -13,25 +13,34 @@
     <h2>Deliver to</h2>
     <label class="choice" th:each="a, s : ${addresses}">
      <input type="hidden" name="now" value="1" th:if="${now}">
-     <input type="radio" name="addressId" th:value="${a.id()}" th:checked="${s.first}">
+     <input type="radio" name="addressId" th:value="${a.id()}" th:checked="${s.first}" th:data-fee="${fees.get(a.id())}">
      <span th:text="${a.fullName()} + ', ' + ${a.street()} + ', ' + ${a.city()} + ' · ' + ${a.phone()}"></span>
     </label>
    </form>
 
-   <details class="box" th:open="${#lists.isEmpty(addresses)}">
-    <summary><strong>+ Add a new address</strong></summary>
-    <form class="fields" th:action="@{/checkout/address}" method="post">
-     <input type="hidden" name="now" value="1" th:if="${now}">
-     <input name="fullName" placeholder="Full name" required>
-     <input name="phone" placeholder="Phone" required>
-     <input name="street" placeholder="Street" required>
-     <input name="city" placeholder="City" required>
-     <input name="postalCode" placeholder="Postal code">
-     <input name="country" value="Morocco" required>
-     <input type="hidden" name="isDefault" value="false">
-     <button class="pill">Save address</button>
-    </form>
-   </details>
+   <aside class="box" th:data-subtotal="${total}">
+    <h2>Your order</h2>
+    <p class="row between" th:each="l : ${lines}">
+     <span th:text="${l.p().name() + ' (' + l.v().label() + ') × ' + l.qty()}"></span>
+     <b th:text="'$' + ${#numbers.formatDecimal(l.total(), 1, 2)}"></b>
+    </p>
+    <p class="row between"><span>Subtotal</span><b th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></b></p>
+    <p class="row between"><span>Delivery</span><b id="fee">-</b></p>
+    <p class="row between"><span>Total, pay on delivery</span><span class="price" id="grand"></span></p>
+    <button class="pill buy" form="orderForm" th:disabled="${#lists.isEmpty(addresses)}">Place order</button>
+   </aside>
+   <script th:inline="none">
+    const sub = +document.querySelector('[data-subtotal]').dataset.subtotal;
+    const money = n => '$' + n.toFixed(2);
+    function update() {                                   // the fee follows the chosen address
+     const r = document.querySelector('input[name=addressId]:checked');
+     const fee = r ? +r.dataset.fee : 0;
+     document.getElementById('fee').textContent = !r ? '-' : fee ? money(fee) : 'Free';
+     document.getElementById('grand').textContent = money(sub + fee);
+    }
+    document.addEventListener('change', e => { if (e.target.name === 'addressId') update(); });
+    update();
+   </script>
   </section>
 
   <aside class="box">

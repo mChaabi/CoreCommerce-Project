@@ -9,6 +9,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/admin/orders")
 @RequiredArgsConstructor
@@ -42,5 +44,17 @@ public class AdminOrderController {
             flash.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/admin/orders/" + id;
+    }
+
+    @GetMapping("/{id}/slip")
+    public String slip(@PathVariable Long id, Model model) {
+        model.addAttribute("orders", List.of(orders.findForAdmin(id)));
+        return "admin/slips";
+    }
+
+    @GetMapping("/slips")
+    public String slips(@RequestParam(defaultValue = "CONFIRMED") OrderStatus status, Model model) {
+        model.addAttribute("orders", orders.findAllForAdmin(status));
+        return "admin/slips";
     }
 }

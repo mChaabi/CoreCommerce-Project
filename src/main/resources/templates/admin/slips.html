@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delivery slips - Veloura</title>
+    <link rel="stylesheet" th:href="@{/css/shop.css}"><link rel="stylesheet" th:href="@{/css/print.css}"></head>
+<body class="sheetpage">
+<div class="toolbar">
+    <a class="pill" th:href="@{/admin/orders}">← Orders</a>
+    <span th:text="${#lists.size(orders)} + ' slip(s)'"></span>
+    <button class="pill buy" onclick="print()">Print</button>
+</div>
+<p class="empty" th:if="${#lists.isEmpty(orders)}">No orders to deliver here.</p>
+
+<article class="slip" th:each="o, s : ${orders}" th:style="'--n:' + ${s.index}">
+    <div class="band"></div>
+    <div class="slip-head">
+        <div><span class="logo">Veloura</span><small>Delivery slip</small></div>
+        <div class="right"><b th:text="${o.orderNumber()}"></b><small th:text="${o.createdAt().toLocalDate()}"></small></div>
+    </div>
+
+    <div class="who">
+        <h2 th:text="${o.shippingAddress().fullName()}">Name</h2>
+        <p class="phone" th:text="${o.shippingAddress().phone()}">06</p>
+        <p th:text="${o.shippingAddress().street()}"></p>
+        <p th:text="${o.shippingAddress().city() + ' ' + (o.shippingAddress().postalCode() ?: '') + ', ' + o.shippingAddress().country()}"></p>
+    </div>
+
+    <table>
+        <tr><th>Item</th><th>Qty</th></tr>
+        <tr th:each="i : ${o.items()}">
+            <td><b th:text="${i.productName()}"></b><small th:if="${!i.label().isEmpty()}" th:text="${i.label()}"></small></td>
+            <td th:text="${i.quantity()}"></td>
+        </tr>
+    </table>
+
+    <div class="collect" th:classappend="${o.payment() != null and o.payment().status().name() == 'COMPLETED'} ? 'paid'">
+        <span th:if="${o.payment() != null and o.payment().status().name() == 'COMPLETED'}"><b>PAID</b>Nothing to collect</span>
+        <span th:unless="${o.payment() != null and o.payment().status().name() == 'COMPLETED'}">Cash to collect
+      <b th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}">$0.00</b></span>
+    </div>
+
+    <div class="sign"><span>Received by (name and signature)</span><span>Delivered on (date)</span></div>
+</article>
+</body>
+</html>

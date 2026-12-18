@@ -1,6 +1,12 @@
 <div th:fragment="content" th:data-count="${count}" xmlns:th="http://www.thymeleaf.org">
     <p class="empty" th:if="${#lists.isEmpty(lines)}">Your bag is empty.</p>
 
+
+    <div class="ship" th:unless="${#lists.isEmpty(lines) or freeFrom.signum() <= 0}">
+        <p th:if="${remaining.signum() > 0}">Add <b th:text="'$' + ${#numbers.formatDecimal(remaining, 1, 2)}"></b> more for <b>free delivery</b></p>
+        <p th:unless="${remaining.signum() > 0}">✓ You get <b>free delivery</b></p>
+        <div class="bar"><i th:style="'width:' + ${progress} + '%'"></i></div>
+    </div>
     <div class="mline" th:each="l : ${lines}">
         <img th:src="${l.p().imageUrl()}" alt="">
         <div>
@@ -20,7 +26,7 @@
     </div>
 
     <div class="mfoot" th:unless="${#lists.isEmpty(lines)}">
-        <div class="row between"><span>Total · pay on delivery</span>
+        <div class="row between"><span>Subtotal</span>
             <span class="price" th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></span></div>
         <a class="pill buy" style="display:block" th:href="@{/checkout}">Checkout</a>
         <a class="link" th:href="@{/cart}">View full bag</a>
