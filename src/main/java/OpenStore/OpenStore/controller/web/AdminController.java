@@ -34,7 +34,7 @@ public class AdminController {
     private final Validator validator;                       // jakarta.validation.Validator
 
     @GetMapping
-    public String home() { return "redirect:/admin/orders"; }
+    public String home() { return "redirect:/admin/dashboard"; }
 
     // ---------- products ----------
     @GetMapping("/products")

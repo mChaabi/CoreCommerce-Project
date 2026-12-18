@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <div class="dash-head">
+        <div><h1>Dashboard</h1><p th:text="${today}">Today</p></div>
+        <a class="pill buy" th:href="@{/admin/products/new}">+ New product</a>
+    </div>
+
+    <div class="kpis">
+        <a class="kpi" style="--i:0" th:href="@{/admin/orders}">
+            <small>Sales today</small>
+            <b data-money th:data-v="${d.todaySales()}" th:text="'$' + ${#numbers.formatDecimal(d.todaySales(), 1, 2)}">$0.00</b>
+            <span th:text="${d.todayCount()} + ' order(s)'">0 orders</span>
+        </a>
+        <a class="kpi" style="--i:1" th:href="@{/admin/orders}">
+            <small>Last 7 days</small>
+            <b data-money th:data-v="${d.weekSales()}" th:text="'$' + ${#numbers.formatDecimal(d.weekSales(), 1, 2)}">$0.00</b>
+            <span><span th:text="${d.weekCount()} + ' order(s)'"></span>
+        <span class="trend" th:if="${d.weekChange() != null}" th:classappend="${d.weekChange() < 0} ? 'down' : 'up'"
+              th:text="${(d.weekChange() >= 0 ? '+' : '') + d.weekChange() + '%'}">+5%</span></span>
+        </a>
+        <a class="kpi" style="--i:2" th:classappend="${d.toConfirm() > 0} ? 'warn'" th:href="@{/admin/orders(status=PENDING)}">
+            <small>Orders to confirm</small>
+            <b data-int th:data-v="${d.toConfirm()}" th:text="${d.toConfirm()}">0</b>
+            <span>waiting for you</span>
+        </a>
+        <a class="kpi" style="--i:3" th:href="@{/admin/orders(status=SHIPPED)}">
+            <small>Cash on the road</small>
+            <b data-money th:data-v="${d.onTheRoad()}" th:text="'$' + ${#numbers.formatDecimal(d.onTheRoad(), 1, 2)}">$0.00</b>
+            <span>shipped, not yet delivered</span>
+        </a>
+        <a class="kpi" style="--i:4" th:classappend="${d.newMessages() > 0} ? 'warn'" th:href="@{/admin/messages(answered=false)}">
+            <small>Messages to answer</small>
+            <b data-int th:data-v="${d.newMessages()}" th:text="${d.newMessages()}">0</b>
+            <span>from customers</span>
+        </a>
+    </div>
+
+    <section class="panel">
+        <div class="row between"><h2>Sales, last 14 days</h2>
+            <small th:text="'Total $' + ${#numbers.formatDecimal(d.fortnightSales(), 1, 2)}"></small></div>
+        <div class="chart">
+            <div class="col" th:each="x, s : ${d.days()}" th:classappend="${s.last} ? 'today'"
+                 th:style="'--h:' + ${x.height()} + '%;--i:' + ${s.index}">
+                <div class="bar" th:data-tip="${x.label() + ': $' + #numbers.formatDecimal(x.total(), 1, 2) + ' (' + x.count() + ' orders)'}"><i></i></div>
+                <em th:text="${x.day()}">18</em>
+            </div>
+        </div>
+    </section>
+
+    <div class="dash-grid">
+        <section class="panel">
+            <h2>Best sellers, last 30 days</h2>
+            <p th:if="${#lists.isEmpty(d.best())}">No sales yet.</p>
+            <a class="rank" th:each="t, s : ${d.best()}" th:href="@{/admin/products/{id}/edit(id=${t.productId()})}">
+                <span class="no" th:text="${s.count}">1</span>
+                <img th:src="${t.imageUrl()}" alt="">
+                <div><b th:text="${t.name()}"></b><div class="meter" th:style="'--w:' + ${t.share()} + '%'"><i></i></div></div>
+                <div class="right"><b th:text="${t.units()} + ' sold'"></b>
+                    <small th:text="'$' + ${#numbers.formatDecimal(t.revenue(), 1, 2)}"></small></div>
+            </a>
+        </section>
+
+        <section class="panel">
+            <h2>Low stock</h2>
+            <p th:if="${#lists.isEmpty(d.low())}">Everything is well stocked. ✓</p>
+            <a class="rank two" th:each="l : ${d.low()}" th:href="@{/admin/products/{id}/edit(id=${l.productId()})}">
+                <div><b th:text="${l.name()}"></b><small th:text="${l.label()}"></small></div>
+                <span class="stockpill" th:classappend="${l.stock() == 0} ? 'out'"
+                      th:text="${l.stock() == 0} ? 'Sold out' : ${l.stock()} + ' left'">2 left</span>
+            </a>
+        </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px">
+        <div class="row between"><h2>Recent orders</h2><a class="link" th:href="@{/admin/orders}">See all</a></div>
+        <div class="tabs">
+            <a class="pill" th:each="e : ${d.byStatus()}" th:href="@{/admin/orders(status=${e.key})}">
+                <span th:text="${e.key}">PENDING</span> <b class="badge" th:text="${e.value}">0</b></a>
+        </div>
+        <p th:if="${#lists.isEmpty(d.recent())}">No orders yet.</p>
+        <a class="trow orow" th:each="o : ${d.recent()}" th:href="@{/admin/orders/{id}(id=${o.id()})}">
+            <strong th:text="${o.orderNumber()}"></strong>
+            <span><span th:text="${o.shippingAddress().fullName()}"></span><small th:text="${o.shippingAddress().city()}"></small></span>
+            <span th:text="${o.createdAt().toLocalDate()}"></span>
+            <b th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b>
+            <span th:text="${o.payment() != null} ? ${o.payment().status()} : '-'"></span>
+            <span class="tag" th:classappend="${o.status().name() == 'CANCELLED'} ? 'cancelled'" th:text="${o.status()}"></span>
+        </a>
+    </section>
+</main>
+
+<script>
+    // the figures count up after the cards have slid in
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('[data-v]').forEach(el => {
+            const to = +el.dataset.v, money = el.hasAttribute('data-money'), start = performance.now() + 300;
+            const tick = now => {
+                const k = Math.min(1, Math.max(0, (now - start) / 1000)), v = to * (1 - Math.pow(1 - k, 3));
+                el.textContent = money ? '$' + v.toFixed(2) : Math.round(v);
+                if (k < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+</script>
+</body>
+</html>

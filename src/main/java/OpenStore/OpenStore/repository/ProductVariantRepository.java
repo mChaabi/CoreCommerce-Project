@@ -1,6 +1,7 @@
 package OpenStore.OpenStore.repository;
 
 import OpenStore.OpenStore.entity.ProductVariant;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -28,6 +29,9 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
 
     @Query("select v.color, min(v.colorHex) from ProductVariant v where v.product.active = true and v.stockQty > 0 group by v.color order by v.color")
     List<Object[]> findAvailableColors();
+
+    @Query("select v from ProductVariant v join fetch v.product p where p.active = true and v.stockQty <= :limit order by v.stockQty asc, p.name asc")
+    List<ProductVariant> findLowStock(@Param("limit") int limit, Pageable pageable);
 
 
 }

@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,4 +42,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM Order o WHERE o.id = :id")
     Optional<Order> findByIdForUpdate(@Param("id") Long id);
+
+    @Query("select o.createdAt, o.totalAmount from Order o where o.status <> :cancelled and o.createdAt >= :from")
+    List<Object[]> salesSince(@Param("from") LocalDateTime from, @Param("cancelled") OrderStatus cancelled);
+
+    @Query("select sum(o.totalAmount) from Order o where o.status = :status")
+    BigDecimal sumByStatus(@Param("status") OrderStatus status);
+
+    List<Order> findTop6ByOrderByCreatedAtDesc();
 }
