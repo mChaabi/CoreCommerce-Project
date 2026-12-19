@@ -40,7 +40,7 @@
         </a>
     </div>
 
-    <section class="panel">
+    <section class="dpanel">
         <div class="row between"><h2>Sales, last 14 days</h2>
             <small th:text="'Total $' + ${#numbers.formatDecimal(d.fortnightSales(), 1, 2)}"></small></div>
         <div class="chart">
@@ -53,7 +53,7 @@
     </section>
 
     <div class="dash-grid">
-        <section class="panel">
+        <section class="dpanel">
             <h2>Best sellers, last 30 days</h2>
             <p th:if="${#lists.isEmpty(d.best())}">No sales yet.</p>
             <a class="rank" th:each="t, s : ${d.best()}" th:href="@{/admin/products/{id}/edit(id=${t.productId()})}">
@@ -65,7 +65,7 @@
             </a>
         </section>
 
-        <section class="panel">
+        <section class="dpanel">
             <h2>Low stock</h2>
             <p th:if="${#lists.isEmpty(d.low())}">Everything is well stocked. ✓</p>
             <a class="rank two" th:each="l : ${d.low()}" th:href="@{/admin/products/{id}/edit(id=${l.productId()})}">
@@ -76,7 +76,7 @@
         </section>
     </div>
 
-    <section class="panel" style="margin-top:20px">
+    <section class="dpanel" style="margin-top:20px">
         <div class="row between"><h2>Recent orders</h2><a class="link" th:href="@{/admin/orders}">See all</a></div>
         <div class="tabs">
             <a class="pill" th:each="e : ${d.byStatus()}" th:href="@{/admin/orders(status=${e.key})}">

@@ -32,6 +32,7 @@
 
   <div class="order-foot">
    <a class="pill" target="_blank" th:href="@{/orders/{id}/invoice(id=${o.id()})}">Invoice</a>
+   <a class="pill" th:href="@{/orders/{id}/invoice/pdf(id=${o.id()})}">PDF</a>
    <div><small>Deliver to</small><span th:text="${o.shippingAddress().fullName() + ', ' + o.shippingAddress().city()}"></span></div>
    <div><small>Delivery</small><span th:text="${o.deliveryFee().signum() == 0} ? 'Free' : '$' + ${#numbers.formatDecimal(o.deliveryFee(), 1, 2)}"></span></div>
    <div><small>Payment</small><span>Pay on delivery</span></div>

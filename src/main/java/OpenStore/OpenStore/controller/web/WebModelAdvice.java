@@ -5,6 +5,7 @@ import OpenStore.OpenStore.enums.OrderStatus;
 import OpenStore.OpenStore.repository.ContactMessageRepository;
 import OpenStore.OpenStore.repository.OrderRepository;
 import OpenStore.OpenStore.service.CategoryService;
+import OpenStore.OpenStore.service.SettingsService;
 import OpenStore.OpenStore.service.WishlistService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -28,12 +29,13 @@ public class WebModelAdvice {
     private final OrderRepository orderRepository;
     private final WishlistService wishlist;
     private final ContactMessageRepository contactMessages;
+    private final SettingsService settings;
 
-    @Value("${shop.whatsapp}") private String whatsapp;
-    @Value("${shop.return-days:3}") private int returnDays;
-
-    @ModelAttribute("whatsapp") public String whatsapp() { return whatsapp; }
-    @ModelAttribute("returnDays") public int returnDays() { return returnDays; }
+    @ModelAttribute("whatsapp") public String whatsapp() { return settings.get("whatsapp"); }
+    @ModelAttribute("returnDays") public int returnDays() { return settings.integer("returnDays"); }
+    @ModelAttribute("themeCss") public String themeCss() { return settings.themeCss(); }
+    @ModelAttribute("banner") public SettingsService.Banner banner() { return settings.banner(); }
+    @ModelAttribute("about") public SettingsService.About about() { return settings.about(); }
 
     @ModelAttribute("navCategories")
     public List<CategoryDtos.CategoryResponse> navCategories() {

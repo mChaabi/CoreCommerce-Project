@@ -1,6 +1,9 @@
 <header th:fragment="adminnav" class="nav" xmlns:th="http://www.thymeleaf.org">
+    <style th:utext="${themeCss}"></style>
     <a class="brand" th:href="@{/admin/dashboard}">Veloura Admin</a>
     <nav>
+        <a class="pill" th:href="@{/admin/settings}">Settings</a>
+        <a class="pill" th:href="@{/admin/delivery}">Delivery</a>
         <a class="pill" th:href="@{/admin/messages}">Messages <b class="badge" th:if="${newMessages > 0}" th:text="${newMessages}">0</b></a>
         <a class="pill" th:href="@{/admin/dashboard}">Dashboard</a>
         <a class="pill" th:href="@{/admin/orders}">Orders <b class="badge" th:if="${pendingOrders > 0}" th:text="${pendingOrders}">0</b></a>

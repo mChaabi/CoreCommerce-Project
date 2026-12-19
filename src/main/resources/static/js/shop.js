@@ -134,21 +134,37 @@
     });
 })();
 
-// 2. 3D tilt and shine on every product card, also cards added later by "Load more"
+// 2. 3D tilt and shine on the photo of each product card, also for cards added later by "Load more"
 (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let current = null;
     const reset = () => { if (current) { current.style.transform = ''; current.style.setProperty('--go', 0); current = null; } };
     document.addEventListener('pointermove', e => {
-        const c = e.pointerType === 'touch' ? null : e.target.closest?.('.card');
-        if (current && current !== c) reset();
-        if (!c) return;
-        current = c;
-        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        c.style.transform = `perspective(800px) rotateY(${(x - .5) * 14}deg) rotateX(${(.5 - y) * 14}deg)`;
-        c.style.setProperty('--gx', x * 100 + '%'); c.style.setProperty('--gy', y * 100 + '%'); c.style.setProperty('--go', 1);
+        const shot = e.pointerType === 'touch' ? null : e.target.closest?.('.card .shot');
+        if (current && current !== shot) reset();
+        if (!shot) return;
+        current = shot;
+        const r = shot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        shot.style.transform = `perspective(800px) rotateY(${(x - .5) * 12}deg) rotateX(${(.5 - y) * 12}deg)`;
+        shot.style.setProperty('--gx', x * 100 + '%'); shot.style.setProperty('--gy', y * 100 + '%'); shot.style.setProperty('--go', 1);
     });
     document.documentElement.addEventListener('mouseleave', reset);
+})();
+
+// 10. Shop page: "view by" 3, 4 or 6 products per row
+(() => {
+    const grid = document.querySelector('.shop .grid');
+    if (!grid) return;
+    const buttons = [...document.querySelectorAll('[data-cols]')];
+    const set = n => {
+        grid.dataset.cols = n;
+        buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.cols === String(n)));
+        try { localStorage.setItem('cols', n); } catch (e) {}
+    };
+    buttons.forEach(b => b.onclick = () => set(b.dataset.cols));
+    let saved = null;
+    try { saved = localStorage.getItem('cols'); } catch (e) {}
+    set(['3', '4', '6'].includes(saved) ? saved : '4');
 })();
 
 // 7. FAQ accordion
@@ -206,3 +222,16 @@ document.addEventListener('click', e => {
     location.href = app;
     setTimeout(() => { removeEventListener('blur', mark); if (!opened) window.open(web, '_blank', 'noopener'); }, 1500);
 });
+
+
+// 11. Header shrinks on scroll; back-to-top button
+(() => {
+    const nav = document.querySelector('.nav');
+    const up = Object.assign(document.createElement('button'), { className: 'totop', type: 'button', textContent: '↑' });
+    up.setAttribute('aria-label', 'Back to top');
+    up.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.append(up);
+    const update = () => { nav?.classList.toggle('scrolled', scrollY > 24); up.classList.toggle('show', scrollY > 700); };
+    update();
+    addEventListener('scroll', update, { passive: true });
+})();

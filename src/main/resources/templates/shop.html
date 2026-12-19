@@ -9,7 +9,12 @@
 <main>
     <div class="row between">
         <h1 th:text="${title}">All products</h1>
-        <p><b th:text="${page.totalElements}">0</b> products</p>
+        <div class="row">
+            <p><b th:text="${page.totalElements}">0</b> products</p>
+            <div class="viewby"><span>View by</span>
+                <button type="button" data-cols="3">3</button><button type="button" data-cols="4">4</button><button type="button" data-cols="6">6</button>
+            </div>
+        </div>
     </div>
     <div class="tabs">
         <a class="pill" th:href="@{/shop}" th:classappend="${category.isBlank()} ? 'on'">All</a>

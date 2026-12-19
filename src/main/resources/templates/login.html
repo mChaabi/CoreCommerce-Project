@@ -27,7 +27,7 @@
         @media(prefers-reduced-motion:reduce){.ring{animation:none}.flip{transition:none}}
     </style>
 </head>
-<body>
+<body th:attr="data-reg=${registerError != null}">
 <section class="left">
     <div class="tiltwrap">
         <div class="ring" th:with="n=${#lists.size(products) lt 3 ? 3 : (#lists.size(products) gt 6 ? 6 : #lists.size(products))}"
@@ -46,8 +46,9 @@
             <form class="box fields face" id="front" th:action="@{/login}" method="post">
                 <a class="brand" th:href="@{/}">Veloura</a>
                 <h1>Sign in</h1>
+                <p class="ok" th:if="${registered}" th:text="${registered}"></p>
                 <p class="error" th:if="${param.error}">Wrong email or password.</p>
-                <input type="email" name="username" placeholder="Email" required autocomplete="email">
+                <input type="email" name="username" placeholder="Email" required autocomplete="email" th:value="${email}">
                 <input type="password" name="password" placeholder="Password" required autocomplete="current-password">
                 <button class="pill buy">Sign in</button>
                 <button type="button" class="link" data-flip>New here? Create an account</button>
@@ -56,8 +57,9 @@
             <form class="box fields face back" id="back" th:action="@{/register}" method="post">
                 <a class="brand" th:href="@{/}">Veloura</a>
                 <h1>Create account</h1>
-                <input name="fullName" placeholder="Full name" required autocomplete="name">
-                <input type="email" name="email" placeholder="Email" required autocomplete="email">
+                <p class="error" th:if="${registerError}" th:text="${registerError}"></p>
+                <input name="fullName" placeholder="Full name" required autocomplete="name" th:value="${name}">
+                <input type="email" name="email" placeholder="Email" required autocomplete="email" th:value="${email}">
                 <input type="password" name="password" placeholder="8+ characters, upper, lower, digit" required autocomplete="new-password">
                 <button class="pill buy">Create account</button>
                 <button type="button" class="link" data-flip>I already have an account</button>
@@ -73,7 +75,7 @@
         front.inert = reg; back.inert = !reg;      // hidden side can't be reached with Tab
     }
     document.querySelectorAll('[data-flip]').forEach(b => b.onclick = () => show(!flip.classList.contains('reg')));
-    show(location.hash === '#register');
+    show(location.hash === '#register' || document.body.dataset.reg === 'true');
     addEventListener('pointermove', e => {
         document.body.style.setProperty('--mx', e.clientX / innerWidth * 2 - 1);
         document.body.style.setProperty('--my', e.clientY / innerHeight * 2 - 1);

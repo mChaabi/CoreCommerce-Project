@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delivery - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <h1>Delivery prices</h1>
+    <p class="ok" th:if="${ok}" th:text="${ok}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <form class="box fields" th:action="@{/admin/delivery/rules}" method="post">
+        <h2>General rules</h2>
+        <label>Free delivery when the products total is at least
+            <input type="number" name="freeFrom" step="0.01" min="0" required th:value="${freeFrom}"></label>
+        <small>Write 0 to switch free delivery off.</small>
+        <label>Fee for a city that is not in the list below
+            <input type="number" name="defaultFee" step="0.01" min="0" required th:value="${defaultFee}"></label>
+        <button class="pill buy">Save rules</button>
+    </form>
+
+    <section class="box">
+        <h2>Fee by city</h2>
+        <p th:if="${#lists.isEmpty(zones)}">No city yet: every order uses the fee above.</p>
+        <div class="trow zrow" th:each="z : ${zones}">
+            <strong th:text="${z.cityName}"></strong>
+            <form class="inline" th:action="@{/admin/delivery/zones/{id}/fee(id=${z.id})}" method="post">
+                <input type="number" name="fee" step="0.01" min="0" th:value="${z.fee}"><button class="pill">Save</button>
+            </form>
+            <form th:action="@{/admin/delivery/zones/{id}/delete(id=${z.id})}" method="post" data-confirm="Delete this city?">
+                <button class="pill">Delete</button>
+            </form>
+        </div>
+    </section>
+
+    <form class="box fields" th:action="@{/admin/delivery/zones}" method="post">
+        <h2>Add or change a city</h2>
+        <input name="city" placeholder="City, e.g. Tetouan" required maxlength="80">
+        <input type="number" name="fee" step="0.01" min="0" placeholder="Delivery fee" required>
+        <small>Capitals and accents do not matter: Tétouan, tetouan and TETOUAN are the same city.</small>
+        <button class="pill buy">Save city</button>
+    </form>
+</main>
+<script>document.querySelectorAll('form[data-confirm]').forEach(f => f.onsubmit = () => confirm(f.dataset.confirm));</script>
+</body>
+</html>

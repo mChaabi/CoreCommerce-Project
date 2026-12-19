@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings - Admin</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+<body class="admin">
+<header th:replace="~{fragments/admin-nav :: adminnav}"></header>
+<main>
+    <h1>Settings and design</h1>
+    <p class="ok" th:if="${ok}" th:text="${ok}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <form class="box fields" th:action="@{/admin/settings}" method="post" enctype="multipart/form-data">
+        <h2>Colours</h2>
+        <div class="themes">
+            <label class="theme" th:each="t : ${themes}">
+                <input type="radio" name="theme" th:value="${t.id()}" th:checked="${t.id() == current}"
+                       th:data-brand="${t.brand()}" th:data-gold="${t.gold()}" th:data-bg="${t.bg()}" th:data-soft="${t.soft()}" th:data-ink="${t.ink()}">
+                <span class="sw" th:style="'background:' + ${t.bg()}">
+          <i th:style="'background:' + ${t.brand()}"></i><i th:style="'background:' + ${t.gold()}"></i><i th:style="'background:' + ${t.soft()}"></i>
+        </span>
+                <b th:text="${t.label()}"></b>
+            </label>
+        </div>
+
+        <h2>Announcement bar</h2>
+        <small>Shown on top of every page. Leave it empty to hide it.</small>
+        <input name="announcement" maxlength="140" placeholder="Free delivery on orders over 600 MAD" th:value="${s.announcement}">
+        <input name="announcementLink" placeholder="Link (optional), e.g. /shop" th:value="${s.announcementLink}">
+
+        <h2>About section</h2>
+        <input name="aboutTitle" maxlength="80" placeholder="Title" th:value="${s.aboutTitle}">
+        <textarea name="aboutText" maxlength="1500" placeholder="Your story" th:text="${s.aboutText}"></textarea>
+        <label>Wide photo of your shop (JPG, PNG or WebP, at least 1600 px wide is best)
+            <input type="file" name="aboutPhoto" accept="image/jpeg,image/png,image/webp"></label>
+        <img class="preview" style="width:100%;height:auto;max-height:200px" th:if="${!s.aboutImage.isEmpty()}" th:src="${s.aboutImage}" alt="">
+        <label th:if="${!s.aboutImage.isEmpty()}"><input type="checkbox" name="removePhoto" value="true"> Remove the photo</label>
+
+        <h2>Contact and returns</h2>
+        <input name="whatsapp" placeholder="WhatsApp number with country code" required th:value="${s.whatsapp}">
+        <label>Return period in days <input type="number" name="returnDays" min="0" max="60" required th:value="${s.returnDays}"></label>
+        <button class="pill buy">Save settings</button>
+    </form>
+</main>
+<script>   // the page changes colour at once, so you see the theme before saving
+document.querySelectorAll('input[name=theme]').forEach(r => r.onchange = () => {
+    const d = r.dataset, root = document.documentElement.style;
+    ['brand', 'gold', 'bg', 'soft', 'ink'].forEach(k => root.setProperty('--' + k, d[k]));
+});
+</script>
+</body>
+</html>

@@ -33,5 +33,9 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
     @Query("select v from ProductVariant v join fetch v.product p where p.active = true and v.stockQty <= :limit order by v.stockQty asc, p.name asc")
     List<ProductVariant> findLowStock(@Param("limit") int limit, Pageable pageable);
 
+    @Query("select v.product.id, v.color, min(v.colorHex) from ProductVariant v where v.stockQty > 0 and v.product.active = true " +
+            "group by v.product.id, v.color order by v.product.id, v.color")
+    List<Object[]> findInStockColors();
+
 
 }

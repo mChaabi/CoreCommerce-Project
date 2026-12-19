@@ -24,7 +24,9 @@ public class ImageStorageService {
         this.dir = Paths.get(uploadDir).toAbsolutePath().normalize();
     }
 
-    public String save(MultipartFile file) throws IOException {
+    public String save(MultipartFile file) throws IOException { return save(file, 1000); }
+
+    public String save(MultipartFile file, int maxSide) throws IOException {
         if (file == null || file.isEmpty()) return null;
         String type;
         try (var in = file.getInputStream()) { type = typeOf(in.readNBytes(12)); }
@@ -36,7 +38,7 @@ public class ImageStorageService {
         if (webp) {
             try (var in = file.getInputStream()) { Files.copy(in, dir.resolve(name)); }
         } else {
-            writeJpeg(shrink(read(file)), dir.resolve(name));
+            writeJpeg(shrink(read(file), maxSide), dir.resolve(name));
         }
         return "/uploads/products/" + name;
     }
@@ -58,7 +60,7 @@ public class ImageStorageService {
         }
     }
 
-    private static BufferedImage shrink(BufferedImage src) {
+    private static BufferedImage shrink(BufferedImage src, int maxSide) {
         double k = Math.min(1.0, (double) MAX_SIDE / Math.max(src.getWidth(), src.getHeight()));
         int w = Math.max(1, (int) Math.round(src.getWidth() * k)), h = Math.max(1, (int) Math.round(src.getHeight() * k));
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);   // JPEG has no transparency

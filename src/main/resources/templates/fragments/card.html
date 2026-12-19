@@ -8,12 +8,18 @@
     <article class="card" th:fragment="card(p)">
         <th:block th:replace="~{fragments/card :: heart(${p.id()})}"></th:block>
         <a th:href="@{/products/{id}(id=${p.id()})}">
-            <img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy">
-            <small th:text="${p.categoryName()}"></small>
-            <strong th:text="${p.name()}"></strong>
-            <div class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></div>
+            <div class="shot"><img th:src="${p.imageUrl()}" th:alt="${p.name()}" loading="lazy"></div>
+            <div class="meta">
+                <strong th:text="${p.name()}"></strong>
+                <span class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></span>
+            </div>
             <small class="low" th:if="${p.stockQty() <= 0}">Sold out</small>
         </a>
+        <th:block th:with="dots=${@colorDots.of(p.id())}">
+            <div class="dots" th:if="${!dots.isEmpty()}">
+                <i th:each="c : ${dots}" th:style="'background:' + ${c.hex() ?: '#cccccc'}" th:title="${c.name()}"></i>
+            </div>
+        </th:block>
     </article>
 
 </th:block>

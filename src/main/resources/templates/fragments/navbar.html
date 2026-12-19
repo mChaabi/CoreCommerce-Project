@@ -1,6 +1,10 @@
 <header th:fragment="navbar" class="nav" xmlns:th="http://www.thymeleaf.org">
+    <style th:utext="${themeCss}"></style>
+    <div class="announce" th:if="${banner != null}">
+        <span th:text="${banner.text()}"></span>
+        <a th:if="${!banner.link().isBlank()}" th:href="@{${banner.link()}}">Learn more</a>
+    </div>
     <a class="brand" th:href="@{/}">Veloura</a>
-
     <select class="cat-select" aria-label="Category" onchange="location.href=this.value">
         <option th:value="@{/}">All categories</option>
         <option th:each="c : ${navCategories}" th:value="@{/(category=${c.slug()})}" th:text="${c.name()}"

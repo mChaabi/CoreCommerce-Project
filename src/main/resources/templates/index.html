@@ -13,11 +13,11 @@
     </div>
 
     <aside class="panel px" style="--d:8">
-        <h2 id="pCat">BOOTS</h2>
-        <strong id="pName"></strong>
-        <div class="fact"><span class="hex">$</span><div><b id="pPrice"></b><small>Price</small></div></div>
-        <div class="fact"><span class="hex">#</span><div><b id="pStock"></b><small>Stock</small></div></div>
-        <div class="fact"><span class="hex">ID</span><div><b id="pSku"></b><small>Reference</small></div></div>
+        <h2 id="pCat"  style="--k:0">BOOTS</h2>
+        <strong id="pName" style="--k:1"></strong>
+        <div class="fact" style="--k:2"><span class="hex">$</span><div><b id="pPrice"></b><small>Price</small></div></div>
+        <div class="fact" style="--k:3"><span class="hex">#</span><div><b id="pStock"></b><small>Stock</small></div></div>
+        <div class="fact" style="--k:4"><span class="hex">ID</span><div><b id="pSku"></b><small>Reference</small></div></div>
     </aside>
 
     <div class="mid">
@@ -63,13 +63,16 @@
     <p style="text-align:center;margin-top:24px"><a class="pill buy" th:href="@{/shop}">See all products</a></p>
 </section>
 
-<section class="sec" id="about">
-    <h2>About Veloura</h2>
-    <p>Veloura is a women's boutique for bags, boots and sneakers. Replace this text with your own story.</p>
-    <div class="values">
-        <div class="box"><strong>Chosen with care</strong><p>Every piece is checked before it is listed.</p></div>
-        <div class="box"><strong>Pay on delivery</strong><p>Pay when your order arrives.</p></div>
-        <div class="box"><strong>Easy contact</strong><p>Use the Contact button any time.</p></div>
+<section class="about-band" id="about" th:style="${about.image() != null} ? '--photo:url(' + ${about.image()} + ')'">
+    <div class="about-inner">
+        <small class="eyebrow">About us</small>
+        <h2 th:text="${about.title()}">About Veloura</h2>
+        <p class="about-text" th:text="${about.text()}"></p>
+        <div class="values">
+            <div class="box"><strong>Chosen with care</strong><p>Every piece is checked before it is listed.</p></div>
+            <div class="box"><strong>Pay on delivery</strong><p>Pay when your order arrives.</p></div>
+            <div class="box"><strong>Easy contact</strong><p>Use the Contact button any time.</p></div>
+        </div>
     </div>
 </section>
 
@@ -121,6 +124,8 @@
             $('pSku').textContent = d.sku; $('pDesc').textContent = d.desc;
             $('pId').value = d.id; $('pLink').href = '/products/' + d.id;
             $('buyBtn').disabled = +d.stock <= 0;
+            const panel = document.querySelector('.panel');          // replay the entrance of the info panel
+            panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
             $('buyText').textContent = +d.stock > 0 ? 'Add to bag $' + d.price : 'Sold out';
             setGiant(d.name);
         }
