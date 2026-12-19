@@ -224,14 +224,33 @@ document.addEventListener('click', e => {
 });
 
 
-// 11. Header shrinks on scroll; back-to-top button
+// 11. Header shrinks on scroll; back-to-top button; gold progress line
 (() => {
     const nav = document.querySelector('.nav');
+    const bar = Object.assign(document.createElement('div'), { className: 'progress' });
     const up = Object.assign(document.createElement('button'), { className: 'totop', type: 'button', textContent: '↑' });
     up.setAttribute('aria-label', 'Back to top');
     up.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
-    document.body.append(up);
-    const update = () => { nav?.classList.toggle('scrolled', scrollY > 24); up.classList.toggle('show', scrollY > 700); };
+    document.body.append(bar, up);
+    const update = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bar.style.setProperty('--p', max > 0 ? scrollY / max : 0);
+        nav?.classList.toggle('scrolled', scrollY > 24);
+        up.classList.toggle('show', scrollY > 700);
+    };
     update();
     addEventListener('scroll', update, { passive: true });
+})();
+
+// 12. A few gold sparks drift up in the hero
+(() => {
+    const hero = document.getElementById('hero');
+    if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < 14; i++) {
+        const s = document.createElement('i');
+        s.className = 'spark';
+        s.style.cssText = `left:${Math.random() * 100}%;top:${40 + Math.random() * 55}%;--s:${2 + Math.random() * 4}px;`
+            + `--t:${6 + Math.random() * 6}s;--d:${-Math.random() * 10}s;--x:${Math.random() * 60 - 30}px`;
+        hero.append(s);
+    }
 })();

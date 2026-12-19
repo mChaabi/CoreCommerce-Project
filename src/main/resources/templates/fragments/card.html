@@ -13,7 +13,7 @@
                 <strong th:text="${p.name()}"></strong>
                 <span class="price" th:text="'$' + ${#numbers.formatDecimal(p.price(), 1, 2)}"></span>
             </div>
-            <small class="low" th:if="${p.stockQty() <= 0}">Sold out</small>
+            <small class="low" th:if="${p.stockQty() <= 0}" th:text="#{common.soldOut}">Sold out</small>
         </a>
         <th:block th:with="dots=${@colorDots.of(p.id())}">
             <div class="dots" th:if="${!dots.isEmpty()}">

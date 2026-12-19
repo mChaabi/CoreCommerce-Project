@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"><meta name="description" content="Women's bags, boots and sneakers. Choose your colour and size. Pay on delivery."></head>
 
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 
-<section class="hero" id="hero" th:unless="${#lists.isEmpty(products)}">
+<section class="hero" id="hero" th:unless="${#lists.isEmpty(products)}" th:data-add="#{hero.add}" th:data-sold="#{common.soldOut}" th:data-left="#{hero.left}">
     <div class="badge-tl px" style="--d:8">
         <span class="hex" id="pNum">01</span>
-        <div><small>Collection</small><strong th:text="${selectedCategory != null} ? ${selectedCategory} : 'All categories'">All</strong></div>
+        <div><small th:text="#{hero.collection}">Collection</small><strong th:text="${selectedCategory != null} ? ${selectedCategory} : #{nav.allCategories}">All</strong></div>
     </div>
 
     <aside class="panel px" style="--d:8">
         <h2 id="pCat"  style="--k:0">BOOTS</h2>
         <strong id="pName" style="--k:1"></strong>
-        <div class="fact" style="--k:2"><span class="hex">$</span><div><b id="pPrice"></b><small>Price</small></div></div>
-        <div class="fact" style="--k:3"><span class="hex">#</span><div><b id="pStock"></b><small>Stock</small></div></div>
-        <div class="fact" style="--k:4"><span class="hex">ID</span><div><b id="pSku"></b><small>Reference</small></div></div>
+        <div class="fact" style="--k:2"><span class="hex">$</span><div><b id="pPrice"></b><small th:text="#{hero.price}", #{hero.stock}, #{hero.ref}>Price</small></div></div>
+        <div class="fact" style="--k:3"><span class="hex">#</span><div><b id="pStock"></b><small th:text="#{hero.price}", #{hero.stock}, #{hero.ref}>Stock</small></div></div>
+        <div class="fact" style="--k:4"><span class="hex">ID</span><div><b id="pSku"></b><small th:text="#{hero.price}", #{hero.stock}, #{hero.ref}>Reference</small></div></div>
     </aside>
 
     <div class="mid">
@@ -28,7 +28,7 @@
     <div class="sel">
         <button class="arrow" id="prev" aria-label="Previous">‹</button>
         <div class="rail" id="rail"><div class="track" id="track">
-            <span class="pill-sel" id="pillSel"></span>
+            <span class="pill-sel" id="pillSel" th:data-label="#{hero.select}"></span>
             <button type="button" class="thumb" th:each="p, s : ${products}" th:if="${s.index < 12}" th:aria-label="${p.name()}"
                     th:data-id="${p.id()}" th:data-name="${p.name()}" th:data-cat="${p.categoryName()}"
                     th:data-price="${#numbers.formatDecimal(p.price(),1,2)}" th:data-stock="${p.stockQty()}"
@@ -42,7 +42,7 @@
     <div class="bottom">
         <p class="desc px" id="pDesc" style="--d:6"></p>
         <div class="actions px" style="--d:6">
-            <a class="act" id="pLink"><b class="key">X</b> Details</a>
+            <a class="act" id="pLink"><b class="key"><span th:text="#{hero.details}">Details</span></a></b> Details</a>
             <form id="addForm" th:action="@{/cart/add}" method="post">
                 <input type="hidden" name="productId" id="pId"><input type="hidden" name="quantity" value="1">
                 <button type="button" class="act" id="buyBtn"><b class="key">B</b> <span id="buyText">Add to bag</span></button>
@@ -54,24 +54,24 @@
 <main th:if="${#lists.isEmpty(products)}"><h1>Nothing found</h1><p>Try another word or category.</p></main>
 
 <section class="sec" id="shop">
-    <h2>Featured</h2>
+    <h2 th:text="#{home.featured}">Featured</h2>
     <div class="grid">
         <th:block th:each="p, s : ${products}" th:if="${s.index < 8}">
             <div th:replace="~{fragments/card :: card(${p})}"></div>
         </th:block>
     </div>
-    <p style="text-align:center;margin-top:24px"><a class="pill buy" th:href="@{/shop}">See all products</a></p>
+    <p style="text-align:center;margin-top:24px"><a class="pill buy" th:href="@{/shop}" th:text="#{home.seeAll}">See all products</a></p>
 </section>
 
 <section class="about-band" id="about" th:style="${about.image() != null} ? '--photo:url(' + ${about.image()} + ')'">
     <div class="about-inner">
-        <small class="eyebrow">About us</small>
+        <small class="eyebrow" th:text="#{about.eyebrow}">About us</small>
         <h2 th:text="${about.title()}">About Veloura</h2>
         <p class="about-text" th:text="${about.text()}"></p>
         <div class="values">
-            <div class="box"><strong>Chosen with care</strong><p>Every piece is checked before it is listed.</p></div>
-            <div class="box"><strong>Pay on delivery</strong><p>Pay when your order arrives.</p></div>
-            <div class="box"><strong>Easy contact</strong><p>Use the Contact button any time.</p></div>
+            <div class="box"><strong th:text="#{about.v1.t}">Chosen with care</strong><p th:text="#{about.v1.d}"></p></div>
+            <div class="box"><strong th:text="#{about.v2.t}">Pay on delivery</strong><p th:text="#{about.v2.d}"></p></div>
+            <div class="box"><strong th:text="#{about.v3.t}">Easy contact</strong><p th:text="#{about.v3.d}"></p></div>
         </div>
     </div>
 </section>
@@ -85,11 +85,12 @@
         const thumbs = [...document.querySelectorAll('.thumb')], track = $('track'), rail = $('rail'), pill = $('pillSel');
         const giant = $('giant'), frame = $('frame'), img = $('heroImg');
         rail.style.width = (Math.min(thumbs.length, 7) * 92 + 18) + 'px';
+        const H = hero.dataset;
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         // [top, light band, text, dark fill]; the page re-themes with each product
-        const themes = [['#9fb8a8','#e6efe8','#14301f','#14301f'], ['#d2a47a','#f4dec4','#3b2416','#3b2416'],
-            ['#e08a62','#fbd0b0','#2a1a14','#3a1d0e'], ['#9aa8bd','#e2e8f1','#1e2a44','#1e2a44'],
-            ['#bfaf78','#efe6c6','#33300f','#33300f'], ['#22305e','#3e5191','#f4efe2','#1d2c5a']];
+        const themes = [['#161616','#2e2a24','#f6f0e1','#000000'], ['#b8923a','#ecd9a2','#1c1608','#2a210a'],
+            ['#2c2c2c','#4b4742','#f6f0e1','#000000'], ['#8c6a2f','#e3cf9e','#1a1306','#2a1f0a'],
+            ['#2a2018','#4d3d2b','#f6f0e1','#000000'], ['#b9a06a','#f1e6c8','#1f1808','#2b2208']];
         let i = 0, busy = false, queued = null, auto = null;
 
         const anim = (el, kf, o) => {
@@ -105,7 +106,9 @@
 
         function setGiant(name) {
             const words = name.split(' ').slice(0, 2);
-            giant.innerHTML = words.map(w => '<span class="w">' + [...w].map(c => `<span class="ch">${c.replace('<', '')}</span>`).join('') + '</span>').join('<span class="gap"></span>');
+            const arabic = /[\u0600-\u06FF]/.test(name);
+            giant.innerHTML = words.map(w => '<span class="w">' + (arabic ? `<span class="ch">${w.replace('<', '')}</span>`
+                : [...w].map(c => `<span class="ch">${c.replace('<', '')}</span>`).join('')) + '</span>').join('<span class="gap"></span>');
             mid.style.removeProperty('--gs');
             const room = innerWidth > 900 ? hero.clientWidth - 620 : hero.clientWidth * .92;   // stay between the side panels
             const fit = Math.min(1, room / giant.scrollWidth);
@@ -120,13 +123,14 @@
             img.src = d.img || ''; img.alt = d.name;
             $('pNum').textContent = String(i + 1).padStart(2, '0');
             $('pCat').textContent = d.cat.toUpperCase(); $('pName').textContent = d.name;
-            $('pPrice').textContent = '$' + d.price; $('pStock').textContent = +d.stock > 0 ? d.stock + ' left' : 'Sold out';
+            $('pPrice').textContent = '$' + d.price;
+            $('pStock').textContent = +d.stock > 0 ? d.stock + ' ' + H.left : H.sold;
+            $('buyText').textContent = +d.stock > 0 ? H.add + ' · ' + d.price : H.sold;
             $('pSku').textContent = d.sku; $('pDesc').textContent = d.desc;
             $('pId').value = d.id; $('pLink').href = '/products/' + d.id;
             $('buyBtn').disabled = +d.stock <= 0;
             const panel = document.querySelector('.panel');          // replay the entrance of the info panel
             panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
-            $('buyText').textContent = +d.stock > 0 ? 'Add to bag $' + d.price : 'Sold out';
             setGiant(d.name);
         }
         async function go(n, dir = 1) {

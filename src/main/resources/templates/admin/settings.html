@@ -24,12 +24,15 @@
 
         <h2>Announcement bar</h2>
         <small>Shown on top of every page. Leave it empty to hide it.</small>
-        <input name="announcement" maxlength="140" placeholder="Free delivery on orders over 600 MAD" th:value="${s.announcement}">
+        <input name="announcement_fr" maxlength="140" placeholder="Announcement in French" th:value="${s['announcement_fr']}">
+        <input name="announcement_ar" maxlength="140" dir="rtl" placeholder="Announcement in Arabic" th:value="${s['announcement_ar']}">
         <input name="announcementLink" placeholder="Link (optional), e.g. /shop" th:value="${s.announcementLink}">
 
         <h2>About section</h2>
-        <input name="aboutTitle" maxlength="80" placeholder="Title" th:value="${s.aboutTitle}">
-        <textarea name="aboutText" maxlength="1500" placeholder="Your story" th:text="${s.aboutText}"></textarea>
+        <input name="aboutTitle_fr" maxlength="80" placeholder="About title in French" th:value="${s['aboutTitle_fr']}">
+        <input name="aboutTitle_ar" maxlength="80" dir="rtl" placeholder="About title in Arabic" th:value="${s['aboutTitle_ar']}">
+        <textarea name="aboutText_fr" maxlength="1500" placeholder="About text in French" th:text="${s['aboutText_fr']}"></textarea>
+        <textarea name="aboutText_ar" maxlength="1500" dir="rtl" placeholder="About text in Arabic" th:text="${s['aboutText_ar']}"></textarea>
         <label>Wide photo of your shop (JPG, PNG or WebP, at least 1600 px wide is best)
             <input type="file" name="aboutPhoto" accept="image/jpeg,image/png,image/webp"></label>
         <img class="preview" style="width:100%;height:auto;max-height:200px" th:if="${!s.aboutImage.isEmpty()}" th:src="${s.aboutImage}" alt="">

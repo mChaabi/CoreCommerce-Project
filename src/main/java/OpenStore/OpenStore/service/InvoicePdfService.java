@@ -23,7 +23,7 @@ import java.math.RoundingMode;
 @Service
 public class InvoicePdfService {
 
-    private static final Color BRAND = new Color(0x0f, 0x4c, 0x3a), GOLD = new Color(0xc9, 0xa2, 0x4b), SOFT = new Color(0xdb, 0xe9, 0xe0);
+    private static final Color BRAND = new Color(0x11, 0x11, 0x11), GOLD = new Color(0xc9, 0xa2, 0x4b), SOFT = new Color(0xe8, 0xe4, 0xda);
 
     public byte[] render(InvoiceController.Invoice inv) {
         var o = inv.order();

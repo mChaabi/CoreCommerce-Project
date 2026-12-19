@@ -1,34 +1,34 @@
 <div th:fragment="content" th:data-count="${count}" xmlns:th="http://www.thymeleaf.org">
-    <p class="empty" th:if="${#lists.isEmpty(lines)}">Your bag is empty.</p>
-
+    <p class="empty" th:if="${#lists.isEmpty(lines)}" th:text="#{bag.empty}">Your bag is empty.</p>
 
     <div class="ship" th:unless="${#lists.isEmpty(lines) or freeFrom.signum() <= 0}">
-        <p th:if="${remaining.signum() > 0}">Add <b th:text="'$' + ${#numbers.formatDecimal(remaining, 1, 2)}"></b> more for <b>free delivery</b></p>
-        <p th:unless="${remaining.signum() > 0}">✓ You get <b>free delivery</b></p>
+        <p th:if="${remaining.signum() > 0}" th:utext="#{bag.addMore('$' + ${#numbers.formatDecimal(remaining, 1, 2)})}">Add more</p>
+        <p th:unless="${remaining.signum() > 0}" th:utext="#{bag.freeNow}">Free delivery</p>
         <div class="bar"><i th:style="'width:' + ${progress} + '%'"></i></div>
     </div>
+
     <div class="mline" th:each="l : ${lines}">
         <img th:src="${l.p().imageUrl()}" alt="">
         <div>
             <strong th:text="${l.p().name()}"></strong>
             <small th:text="${l.v().label()}"></small>
-            <small class="low" th:if="${l.v().stock() < l.qty()}" th:text="'Only ' + ${l.v().stock()} + ' left'"></small>
+            <small class="low" th:if="${l.v().stock() < l.qty()}" th:text="#{bag.only(${'' + l.v().stock()})}">Only 2 left</small>
             <div class="qty">
-                <button type="button" data-act="dec" th:data-id="${l.v().id()}" th:data-qty="${l.qty()}" aria-label="One less">−</button>
+                <button type="button" data-act="dec" th:data-id="${l.v().id()}" th:data-qty="${l.qty()}" th:aria-label="#{bag.less}">−</button>
                 <span th:text="${l.qty()}"></span>
-                <button type="button" data-act="inc" th:data-id="${l.v().id()}" th:data-qty="${l.qty()}" aria-label="One more">+</button>
+                <button type="button" data-act="inc" th:data-id="${l.v().id()}" th:data-qty="${l.qty()}" th:aria-label="#{bag.more}">+</button>
             </div>
         </div>
         <div class="end">
             <b th:text="'$' + ${#numbers.formatDecimal(l.total(), 1, 2)}"></b>
-            <button type="button" class="link" data-act="remove" th:data-id="${l.v().id()}">Remove</button>
+            <button type="button" class="link" data-act="remove" th:data-id="${l.v().id()}" th:text="#{bag.remove}">Remove</button>
         </div>
     </div>
 
     <div class="mfoot" th:unless="${#lists.isEmpty(lines)}">
-        <div class="row between"><span>Subtotal</span>
+        <div class="row between"><span th:text="#{bag.subtotal}">Subtotal</span>
             <span class="price" th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></span></div>
-        <a class="pill buy" style="display:block" th:href="@{/checkout}">Checkout</a>
-        <a class="link" th:href="@{/cart}">View full bag</a>
+        <a class="pill buy" style="display:block" th:href="@{/checkout}" th:text="#{bag.checkout}">Checkout</a>
+        <a class="link" th:href="@{/cart}" th:text="#{bag.viewFull}">View full bag</a>
     </div>
 </div>

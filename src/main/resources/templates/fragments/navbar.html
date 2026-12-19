@@ -2,43 +2,50 @@
     <style th:utext="${themeCss}"></style>
     <div class="announce" th:if="${banner != null}">
         <span th:text="${banner.text()}"></span>
-        <a th:if="${!banner.link().isBlank()}" th:href="@{${banner.link()}}">Learn more</a>
+        <a th:if="${!banner.link().isBlank()}" th:href="@{${banner.link()}}" th:text="#{nav.learnMore}">Learn more</a>
     </div>
     <a class="brand" th:href="@{/}">Veloura</a>
-    <select class="cat-select" aria-label="Category" onchange="location.href=this.value">
-        <option th:value="@{/}">All categories</option>
+
+    <select class="cat-select" th:aria-label="#{nav.allCategories}" onchange="location.href=this.value">
+        <option th:value="@{/}" th:text="#{nav.allCategories}">All categories</option>
         <option th:each="c : ${navCategories}" th:value="@{/(category=${c.slug()})}" th:text="${c.name()}"
                 th:selected="${selectedCategory == c.slug()}">Boots</option>
     </select>
 
     <form class="search" th:action="@{/shop}">
-        <input name="q" type="search" placeholder="Search products" th:value="${searchQuery}">
+        <input name="q" type="search" th:placeholder="#{nav.search}" th:value="${searchQuery}">
     </form>
 
     <nav>
-        <a class="pill" th:href="@{/shop}">Shop</a>
-        <a class="pill" th:href="@{/#about}" data-about>About</a>
-        <button type="button" class="pill" data-open="contact">Contact</button>
-        <a class="pill" th:href="@{/orders}">My orders</a>
-        <a class="pill" th:if="${isAdmin}" th:href="@{/admin/products}">Admin</a>
-        <a class="pill" th:href="@{/wishlist}" aria-label="Wishlist">♥ <b class="badge" id="wishCount"
-                                                                          th:text="${wishIds.size()}" th:hidden="${wishIds.isEmpty()}">0</b></a>
-        <a class="pill" id="bagBtn" th:href="@{/cart}">Bag <b class="badge" id="bagCount" th:text="${bagCount}">0</b></a>
-        <a class="pill buy" th:unless="${loggedIn}" th:href="@{/login}">Sign in</a>
-        <form th:if="${loggedIn}" th:action="@{/logout}" method="post"><button class="pill">Sign out</button></form>
+        <a class="pill" th:href="@{/shop}" th:text="#{nav.shop}">Shop</a>
+        <a class="pill" th:href="@{/#about}" data-about th:text="#{nav.about}">About</a>
+        <button type="button" class="pill" data-open="contact" th:text="#{nav.contact}">Contact</button>
+        <a class="pill" th:href="@{/orders}" th:text="#{nav.orders}">My orders</a>
+        <a class="pill" th:if="${isAdmin}" th:href="@{/admin/dashboard}" th:text="#{nav.admin}">Admin</a>
+        <a class="pill" th:href="@{/wishlist}" th:aria-label="#{nav.wishlist}">♥ <b class="badge" id="wishCount"
+                                                                                    th:text="${wishIds.size()}" th:hidden="${wishIds.isEmpty()}">0</b></a>
+        <a class="pill" id="bagBtn" th:href="@{/cart}"><span th:text="#{nav.bag}">Bag</span> <b class="badge" id="bagCount" th:text="${bagCount}">0</b></a>
+        <select class="lang-select" th:aria-label="#{nav.language}"
+                onchange="const u = new URL(location.href); u.searchParams.set('lang', this.value); location.href = u">
+            <option value="en" th:selected="${#locale.language == 'en'}">English</option>
+            <option value="fr" th:selected="${#locale.language == 'fr'}">Français</option>
+            <option value="ar" th:selected="${#locale.language == 'ar'}">العربية</option>
+        </select>
+        <a class="pill buy" th:unless="${loggedIn}" th:href="@{/login}" th:text="#{nav.signin}">Sign in</a>
+        <form th:if="${loggedIn}" th:action="@{/logout}" method="post"><button class="pill" th:text="#{nav.signout}">Sign out</button></form>
     </nav>
 
     <p class="toast" th:if="${sent}" th:text="${sent}"></p>
 
     <dialog id="contact">
         <form class="fields" th:action="@{/contact}" method="post" style="max-width:none">
-            <h2>Contact us</h2>
-            <input name="name" placeholder="Your name" required maxlength="100">
-            <input name="email" type="email" placeholder="Your email" required maxlength="150">
-            <input name="phone" type="tel" placeholder="Phone or WhatsApp (optional)" maxlength="30" autocomplete="tel">
+            <h2 th:text="#{contact.title}">Contact us</h2>
+            <input name="name" th:placeholder="#{contact.name}" required maxlength="100">
+            <input name="email" type="email" th:placeholder="#{contact.email}" required maxlength="150">
+            <input name="phone" type="tel" th:placeholder="#{contact.phone}" maxlength="30" autocomplete="tel">
             <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <textarea name="message" placeholder="Your message" required maxlength="2000"></textarea>
-            <button class="pill buy">Send</button>
+            <textarea name="message" th:placeholder="#{contact.message}" required maxlength="2000"></textarea>
+            <button class="pill buy" th:text="#{contact.send}">Send</button>
         </form>
     </dialog>
     <script>
@@ -47,8 +54,9 @@
     </script>
 
     <div class="overlay" data-close></div>
-    <aside id="drawer" class="drawer" aria-label="Shopping bag" inert>
-        <div class="dhead"><h2>Your bag</h2><button type="button" class="pill" data-close aria-label="Close">✕</button></div>
+    <aside id="drawer" class="drawer" th:aria-label="#{bag.title}" inert>
+        <div class="dhead"><h2 th:text="#{bag.title}">Your bag</h2>
+            <button type="button" class="pill" data-close th:aria-label="#{common.close}">✕</button></div>
         <input type="hidden" id="csrf" th:value="${_csrf != null} ? ${_csrf.token}">
         <div id="drawerBody"></div>
     </aside>

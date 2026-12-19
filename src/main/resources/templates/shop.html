@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' - Veloura'">Shop - Veloura</title>
     <link rel="stylesheet" th:href="@{/css/shop.css}"><meta name="robots" content="noindex,follow" th:if="${filtered or sort != 'newest' or page.number > 0}"></head>
@@ -8,38 +8,38 @@
 
 <main>
     <div class="row between">
-        <h1 th:text="${title}">All products</h1>
+        <h1 th:text="${category.isBlank()} ? #{shop.allProducts} : ${title}">All products</h1>
         <div class="row">
-            <p><b th:text="${page.totalElements}">0</b> products</p>
-            <div class="viewby"><span>View by</span>
+            <span th:text="#{shop.products}">products</span></p>
+            <div class="viewby"><span th:text="#{shop.viewBy}">View by</span>
                 <button type="button" data-cols="3">3</button><button type="button" data-cols="4">4</button><button type="button" data-cols="6">6</button>
             </div>
         </div>
     </div>
     <div class="tabs">
-        <a class="pill" th:href="@{/shop}" th:classappend="${category.isBlank()} ? 'on'">All</a>
+        <a class="pill" th:href="@{/shop}" th:classappend="${category.isBlank()} ? 'on'" 	th:text="#{shop.all}">All</a>
         <a class="pill" th:each="c : ${navCategories}" th:href="@{/shop(category=${c.slug()})}"
            th:text="${c.name()}" th:classappend="${category == c.slug()} ? 'on'">Boots</a>
     </div>
 
     <div class="shop">
         <details class="filter-box" id="filterBox" open>
-            <summary class="pill">Filters</summary>
+            <summary class="pill" th:text="#{shop.filters}">Filters</summary>
             <form class="filters" id="filters" method="get" th:action="@{/shop}">
                 <input type="hidden" name="q" th:value="${q}">
                 <input type="hidden" name="category" th:value="${category}">
 
-                <label>Sort by
+                <label><span th:text="#{shop.sortBy}">Sort by</span>
                     <select name="sort">
-                        <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
-                        <option value="price_asc" th:selected="${sort == 'price_asc'}">Price: low to high</option>
-                        <option value="price_desc" th:selected="${sort == 'price_desc'}">Price: high to low</option>
-                        <option value="name" th:selected="${sort == 'name'}">Name A to Z</option>
+                        <option value="newest" th:selected="${sort == 'newest'}" th:text="#{sort.newest}">Newest</option>
+                        <option value="price_asc" th:selected="${sort == 'price_asc'}" th:text="#{sort.priceAsc}">Price: low to high</option>
+                        <option value="price_desc" th:selected="${sort == 'price_desc'}" th:text="#{sort.priceDesc}">Price: high to low</option>
+                        <option value="name" th:selected="${sort == 'name'}" th:text="#{sort.name}">Name A to Z</option>
                     </select>
                 </label>
 
                 <fieldset>
-                    <legend>Price</legend>
+                    <legend th:text="#{hero.price}">Price</legend>
                     <div class="row" style="justify-content:flex-start">
                         <input type="number" name="min" min="0" step="1" th:value="${min}"
                                th:placeholder="${facets.minPrice() != null} ? ${#numbers.formatDecimal(facets.minPrice(), 1, 0)} : 'Min'">
@@ -49,7 +49,7 @@
                 </fieldset>
 
                 <fieldset th:unless="${#lists.isEmpty(facets.sizes())}">
-                    <legend>Size</legend>
+                    <legend th:text="#{shop.size}">Size</legend>
                     <div class="sizes">
                         <label class="size" th:each="s : ${facets.sizes()}">
                             <input type="checkbox" name="size" th:value="${s}" th:checked="${selectedSizes.contains(s)}">
@@ -59,7 +59,7 @@
                 </fieldset>
 
                 <fieldset th:unless="${#lists.isEmpty(facets.colors())}">
-                    <legend>Colour</legend>
+                    <legend th:text="#{shop.color}">Colour</legend>
                     <div class="sizes">
                         <label class="dot" th:each="c : ${facets.colors()}" th:title="${c.name()}">
                             <input type="checkbox" name="color" th:value="${c.name()}" th:checked="${selectedColors.contains(c.name())}">
@@ -68,23 +68,23 @@
                     </div>
                 </fieldset>
 
-                <button class="pill buy">Apply</button>
-                <a class="link" th:if="${filtered or sort != 'newest'}" th:href="@{/shop(category=${category})}">Clear all</a>
+                <button class="pill buy" th:text="#{shop.apply}">Apply</button>
+                <a class="link" th:if="${filtered or sort != 'newest'}" th:href="@{/shop(category=${category})}" th:text="#{shop.clear}">Clear all</a>
             </form>
         </details>
 
         <section>
-            <p class="box" th:if="${page.empty}">No products match. Try removing a filter.</p>
+            <p class="box" th:if="${page.empty}" th:text="#{shop.none}">No products match. Try removing a filter.</p>
             <div class="grid">
                 <th:block th:each="p : ${page.content}">
                     <div th:replace="~{fragments/card :: card(${p})}"></div>
                 </th:block>
             </div>
             <div class="pager" th:unless="${page.empty}">
-                <a class="pill" th:if="${page.hasPrevious()}" th:href="${base + '&amp;page=' + (page.number - 1)}">‹ Previous</a>
-                <span>Showing <b id="shown" th:text="${page.number * page.size + page.numberOfElements}">12</b>
-          of <span th:text="${page.totalElements}">40</span></span>
-                <a class="pill buy" id="more" th:if="${page.hasNext()}" th:href="${base + '&amp;page=' + (page.number + 1)}">Load more</a>
+                <a class="pill" th:if="${page.hasPrevious()}" th:href="${base + '&amp;page=' + (page.number - 1)}" th:text="'‹ ' + #{pager.prev}">‹ Previous</a>
+                <span th:text="#{pager.showing}">Showing <b id="shown" th:text="${page.number * page.size + page.numberOfElements}">12</b>
+          <span th:text="#{pager.of}">of</span><span th:text="${page.totalElements}">40</span></span>
+                <a class="pill buy" id="more" th:if="${page.hasNext()}" th:href="${base + '&amp;page=' + (page.number + 1)}" th:text="#{pager.more}">Load more</a>
             </div>
         </section>
     </div>

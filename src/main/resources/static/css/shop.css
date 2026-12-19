@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap');
-:root{--brand:#0f4c3a;--gold:#c9a24b;--bg:#f4f7f4;--soft:#dbe9e0;--ink:#10261e;--shadow:0 18px 40px #0f4c3a1f}
+:root{--brand:#111111;--gold:#c9a24b;--gold-text:color-mix(in srgb,var(--gold) 58%,#000);--bg:#f7f5f0;--soft:#e8e4da;--ink:#141414;--shadow:0 18px 40px #0000001f}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
 a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
@@ -86,10 +86,10 @@ textarea{padding:12px 16px;border-radius:12px;border:1px solid var(--soft);font:
 .foot small{display:block;text-align:center;margin-top:32px;opacity:.7}
 
 /* ===== home hero: the product selector ===== */
-@property --a{syntax:'<color>';inherits:true;initial-value:#9fb8a8}
-@property --b{syntax:'<color>';inherits:true;initial-value:#e6efe8}
-@property --ink{syntax:'<color>';inherits:true;initial-value:#14301f}
-@property --esp{syntax:'<color>';inherits:true;initial-value:#14301f}
+@property --a{syntax:'<color>';inherits:true;initial-value:#161616}
+@property --b{syntax:'<color>';inherits:true;initial-value:#2e2a24}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#f6f0e1}
+@property --esp{syntax:'<color>';inherits:true;initial-value:#000000}
 .hero{position:relative;min-height:calc(100vh - 76px);display:flex;flex-direction:column;padding:24px 5vw 28px;overflow:hidden;color:var(--ink);
     background:radial-gradient(70% 40% at 50% 0%,#0000001a,transparent),linear-gradient(180deg,var(--a),var(--b) 58%,var(--a));
     transition:--a 1.1s,--b 1.1s,--ink 1.1s,--esp 1.1s}
@@ -439,3 +439,73 @@ body.has-bar .totop{bottom:88px}
 .viewby{display:flex;gap:6px;align-items:center}
 .viewby button{width:34px;height:34px;border:0;border-radius:50%;background:none;font-weight:700;cursor:pointer}
 .viewby button[aria-pressed=true]{background:var(--brand);color:#fff}
+
+/* ===== BLACK AND GOLD ===== */
+.nav{background:color-mix(in srgb,var(--brand) 95%,transparent);border-bottom:1px solid #ffffff1f;color:#fff}
+.nav .brand{color:var(--gold)}
+.nav .pill{background:transparent;border-color:#ffffff33;color:#fff}
+.nav .pill:hover{background:#ffffff14;border-color:var(--gold)}
+.nav .pill.buy,.nav .pill.on{background:var(--gold);border-color:var(--gold);color:#111}
+.nav .cat-select,.nav .lang-select,.nav .search input{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.nav .search input::placeholder{color:#ffffffa6}
+.nav option{background:#fff;color:#111}
+.nav dialog{color:var(--ink)}
+.nav.scrolled{box-shadow:0 8px 30px #0008}
+.announce{background:var(--gold);color:#111}
+.announce a{color:#111}
+.foot{border-top:3px solid var(--gold)}
+.intro-word{color:var(--gold)}
+.buy:hover{border-color:var(--gold);box-shadow:0 10px 26px #c9a24b55}
+.eyebrow,.rank .no{color:var(--gold-text)}
+.lang-select{padding:10px 14px;border:1px solid var(--soft);border-radius:99px;background:#fff;font-weight:600;cursor:pointer}
+
+/* leftovers that were green */
+.overlay,dialog::backdrop{background:#000000a6}
+dialog{box-shadow:0 30px 80px #0008}
+.drawer{box-shadow:-20px 0 60px #0006}
+.kpi:hover{box-shadow:0 26px 50px #0003}
+.v-face{box-shadow:0 40px 60px #0003}
+.v-shadow{background:radial-gradient(#0006,transparent 70%)}
+.rank:hover,.orow:hover,.choice:has(input:checked){background:#faf6ea}
+.about-band{background-image:var(--photo,linear-gradient(135deg,#000,#2a2214))}
+.about-band::before{background:linear-gradient(90deg,#000000d9,#00000073 62%,#00000026)}
+.hero{background-image:radial-gradient(40% 30% at 72% 18%,#c9a24b33,transparent),radial-gradient(70% 40% at 50% 0%,#0000001a,transparent),linear-gradient(180deg,var(--a),var(--b) 58%,var(--a))}
+.hex,.arrow,.key{color:#111}
+
+/* ===== extra motion ===== */
+.progress{position:fixed;top:0;left:0;right:0;z-index:60;height:3px;background:var(--gold);transform-origin:left;scale:var(--p,0) 1;pointer-events:none}
+.buy{position:relative;overflow:hidden}
+.buy::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#ffffff55 50%,transparent 70%);translate:-120% 0;transition:translate .7s}
+.buy:hover::after{translate:120% 0}
+.sec h2::after{content:'';display:block;width:0;height:3px;margin-top:8px;border-radius:3px;background:var(--gold);transition:width .8s .3s cubic-bezier(.22,1,.36,1)}
+.sec h2.in::after{width:56px}
+.card .shot{background:linear-gradient(110deg,var(--soft) 30%,#ffffffa6 50%,var(--soft) 70%) 0 0 / 200% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.spark{position:absolute;z-index:1;width:var(--s);height:var(--s);border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);opacity:0;pointer-events:none;animation:drift var(--t) var(--d) linear infinite}
+@keyframes drift{0%{opacity:0;translate:0 0}15%{opacity:.75}100%{opacity:0;translate:var(--x) -150px}}
+@media(prefers-reduced-motion:reduce){.spark,.card .shot{animation:none}.buy::after{display:none}}
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap');
+
+/* ===== Right-to-left (Arabic) ===== */
+[dir=rtl] body{font-family:'Cairo','Bricolage Grotesque',system-ui,sans-serif}
+[dir=rtl] *{letter-spacing:0!important}                /* spacing breaks the joined Arabic letters */
+[dir=rtl] .rv{translate:70px 0}
+[dir=rtl] .rv.in{translate:0 0}
+[dir=rtl] .progress{transform-origin:right}
+[dir=rtl] .intro.out{translate:-100% 0}
+[dir=rtl] .drawer{right:auto;left:0;translate:-100% 0;box-shadow:20px 0 60px #0006}
+[dir=rtl] .drawer.open{translate:0 0}
+[dir=rtl] .wa{right:auto;left:20px}
+[dir=rtl] .totop{left:auto;right:20px}
+[dir=rtl] .announce a,[dir=rtl] .badge{margin-left:0;margin-right:8px}
+[dir=rtl] .badge-tl{left:auto;right:5vw}
+[dir=rtl] .panel{right:auto;left:5vw}
+[dir=rtl] .fact{margin:2px 36px 2px 0}
+[dir=rtl] .sel{direction:ltr}                          /* the product carousel keeps its own direction */
+[dir=rtl] .about-inner{margin-left:0;margin-right:max(0px,calc((100vw - 1160px) / 2))}
+[dir=rtl] .about-band::before{background:linear-gradient(270deg,#000000d9,#00000073 62%,#00000026)}
+[dir=rtl] .card .heart{right:auto;left:12px}
+[dir=rtl] h1 .heart{margin-left:0;margin-right:10px}
+[dir=rtl] .qa button,[dir=rtl] .lines th{text-align:right}
+[dir=rtl] .order-foot form{margin-left:0;margin-right:auto}

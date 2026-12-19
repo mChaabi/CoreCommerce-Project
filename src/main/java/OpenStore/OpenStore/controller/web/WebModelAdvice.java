@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -34,8 +35,8 @@ public class WebModelAdvice {
     @ModelAttribute("whatsapp") public String whatsapp() { return settings.get("whatsapp"); }
     @ModelAttribute("returnDays") public int returnDays() { return settings.integer("returnDays"); }
     @ModelAttribute("themeCss") public String themeCss() { return settings.themeCss(); }
-    @ModelAttribute("banner") public SettingsService.Banner banner() { return settings.banner(); }
-    @ModelAttribute("about") public SettingsService.About about() { return settings.about(); }
+    @ModelAttribute("banner") public SettingsService.Banner banner(Locale locale) { return settings.banner(locale.getLanguage()); }
+    @ModelAttribute("about") public SettingsService.About about(Locale locale) { return settings.about(locale.getLanguage()); }
 
     @ModelAttribute("navCategories")
     public List<CategoryDtos.CategoryResponse> navCategories() {

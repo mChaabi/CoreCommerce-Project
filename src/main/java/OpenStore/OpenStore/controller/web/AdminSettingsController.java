@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -41,6 +42,7 @@ public class AdminSettingsController {
                        @RequestParam(required = false) MultipartFile aboutPhoto,
                        @RequestParam(defaultValue = "false") boolean removePhoto,
                        @RequestParam String whatsapp, @RequestParam int returnDays,
+                       @RequestParam Map<String, String> form,
                        RedirectAttributes flash) {
         try {
             String phone = whatsapp.replaceAll("\\D", ""), link = announcementLink.trim();
@@ -65,6 +67,13 @@ public class AdminSettingsController {
             String photo = images.save(aboutPhoto, 2200);
             if (photo != null) changes.put("aboutImage", photo);
             else if (removePhoto) changes.put("aboutImage", "");
+            for (String lang : List.of("fr", "ar")) {
+                for (String key : List.of("announcement", "aboutTitle", "aboutText")) {
+                    String value = form.getOrDefault(key + "_" + lang, "").trim();
+                    if (value.length() > ("aboutText".equals(key) ? 1500 : 140)) throw new IllegalArgumentException("Text is too long: " + key + "_" + lang);
+                    changes.put(key + "_" + lang, value);
+                }
+            }
             settings.save(changes);
             flash.addFlashAttribute("ok", "Settings saved.");
         } catch (IllegalArgumentException | IOException e) {

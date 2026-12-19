@@ -21,11 +21,12 @@ public class SettingsService {
     public record About(String title, String text, String image) {}
 
     public static final List<Theme> THEMES = List.of(
+            new Theme("noir", "Black and gold", "#111111", "#c9a24b", "#f7f5f0", "#e8e4da", "#141414"),
             new Theme("emerald", "Emerald", "#0f4c3a", "#c9a24b", "#f4f7f4", "#dbe9e0", "#10261e"),
             new Theme("mocha", "Mocha", "#4a2f27", "#d08c60", "#faf5f0", "#ecdcd0", "#2a1a14"),
             new Theme("navy", "Navy", "#1d2c5a", "#e0b84c", "#f3f5fa", "#dfe4f1", "#121a38"),
-            new Theme("olive", "Olive", "#3d4a1f", "#c9a24b", "#f6f6ee", "#e3e6d0", "#1d2410"),
-            new Theme("noir", "Noir", "#1c1c1c", "#c9a24b", "#f6f5f2", "#e6e3dc", "#111111"));
+            new Theme("olive", "Olive", "#3d4a1f", "#c9a24b", "#f6f6ee", "#e3e6d0", "#1d2410") );
+
 
     private final SettingRepository repo;
     @Value("${shop.whatsapp:}") private String defaultWhatsapp;
@@ -34,9 +35,9 @@ public class SettingsService {
 
     private Map<String, String> defaults() {
         Map<String, String> d = new HashMap<>();
+        d.put("theme", "noir");
         d.put("freeFrom", "100");            // set your real values in the admin
         d.put("defaultFee", "5");
-        d.put("theme", "emerald");
         d.put("announcement", "");
         d.put("announcementLink", "");
         d.put("aboutTitle", "About Veloura");
@@ -80,14 +81,19 @@ public class SettingsService {
                 .formatted(t.brand(), t.gold(), t.bg(), t.soft(), t.ink(), t.brand());
     }
 
-    public Banner banner() {
-        String text = get("announcement");
+    public Banner banner(String lang) {
+        String text = localized("announcement", lang);
         return text.isBlank() ? null : new Banner(text, get("announcementLink"));
     }
 
-    public About about() {
+    public About about(String lang) {
         String image = get("aboutImage");
-        return new About(get("aboutTitle"), get("aboutText"), image.isBlank() ? null : image);
+        return new About(localized("aboutTitle", lang), localized("aboutText", lang), image.isBlank() ? null : image);
+    }
+
+    private String localized(String key, String lang) {
+        String value = "en".equals(lang) ? "" : get(key + "_" + lang);
+        return value.isBlank() ? get(key) : value;
     }
 
     @Transactional
