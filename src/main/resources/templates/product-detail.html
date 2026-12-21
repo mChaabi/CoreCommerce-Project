@@ -45,8 +45,7 @@
 
    <form class="pd-form" id="options" th:action="@{/cart/add}" method="post"
          th:data-price="${product.price()}" th:data-cur="'$'" th:data-only="#{bag.only('#')}" th:data-sold="#{common.soldOut}">
-    <p class="box" th:if="${#lists.isEmpty(variants)}" th:text="#{pd.unavailable}">Not available yet.</p>
-
+    <p class="box" th:unless="${reviewPanel.canReview()}" th:text="${#messages.msg(reviewPanel.note())}"></p>
     <div class="opt" th:unless="${#lists.isEmpty(variants)}">
      <div class="opt-head"><b th:text="#{pd.colour}">Colour</b><span id="pick"></span></div>
      <div class="swatches" id="swatches"></div>

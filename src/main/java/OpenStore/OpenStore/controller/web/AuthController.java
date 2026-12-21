@@ -6,6 +6,7 @@ import OpenStore.OpenStore.service.ProductService;
 import OpenStore.OpenStore.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,12 +15,15 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Locale;
+
 @Controller
 @RequiredArgsConstructor
 public class AuthController {
 
     private final ProductService products;
     private final UserService users;
+    private final MessageSource messages;
 
     @GetMapping("/login")
     public String login(Model model) {
@@ -32,24 +36,25 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute UserDtos.RegisterUserRequest request, BindingResult result,
-                           RedirectAttributes flash) {
+                           Locale locale, RedirectAttributes flash) {
         String error = null;
         if (result.hasErrors()) {
-            error = result.getAllErrors().get(0).getDefaultMessage();
+            String field = result.getFieldErrors().isEmpty() ? "fullName" : result.getFieldErrors().get(0).getField();
+            error = messages.getMessage("auth.err." + field, null, locale);
         } else {
             try {
                 users.register(request);
             } catch (DuplicateResourceException e) {
-                error = "This email already has an account. Please sign in.";
+                error = messages.getMessage("auth.exists", null, locale);
             }
         }
         flash.addFlashAttribute("email", request.email());
         if (error != null) {
             flash.addFlashAttribute("registerError", error);
             flash.addFlashAttribute("name", request.fullName());
-            return "redirect:/login#register";               // back to the create-account side, with your answers kept
+            return "redirect:/login#register";
         }
-        flash.addFlashAttribute("registered", "Your account is ready. Please sign in.");
+        flash.addFlashAttribute("registered", messages.getMessage("auth.registered", null, locale));
         return "redirect:/login";
     }
 }

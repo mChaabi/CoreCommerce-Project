@@ -13,11 +13,11 @@
     </div>
 
     <aside class="panel px" style="--d:8">
-        <h2 id="pCat"  style="--k:0">BOOTS</h2>
+        <h2 id="pCat" style="--k:0">BOOTS</h2>
         <strong id="pName" style="--k:1"></strong>
-        <div class="fact" style="--k:2"><span class="hex">$</span><div><b id="pPrice"></b><small th:text="#{hero.price}", #{hero.stock}, #{hero.ref}>Price</small></div></div>
-        <div class="fact" style="--k:3"><span class="hex">#</span><div><b id="pStock"></b><small th:text="#{hero.price}", #{hero.stock}, #{hero.ref}>Stock</small></div></div>
-        <div class="fact" style="--k:4"><span class="hex">ID</span><div><b id="pSku"></b><small th:text="#{hero.price}", #{hero.stock}, #{hero.ref}>Reference</small></div></div>
+        <div class="fact" style="--k:2"><span class="hex">$</span><div><b id="pPrice"></b><small th:text="#{hero.price}">Price</small></div></div>
+        <div class="fact" style="--k:3"><span class="hex">#</span><div><b id="pStock"></b><small th:text="#{hero.stock}">Stock</small></div></div>
+        <div class="fact" style="--k:4"><span class="hex">ID</span><div><b id="pSku"></b><small th:text="#{hero.ref}">Reference</small></div></div>
     </aside>
 
     <div class="mid">
@@ -42,10 +42,10 @@
     <div class="bottom">
         <p class="desc px" id="pDesc" style="--d:6"></p>
         <div class="actions px" style="--d:6">
-            <a class="act" id="pLink"><b class="key"><span th:text="#{hero.details}">Details</span></a></b> Details</a>
+            <a class="hbtn" id="pLink" th:text="#{hero.details}">Details</a>
             <form id="addForm" th:action="@{/cart/add}" method="post">
                 <input type="hidden" name="productId" id="pId"><input type="hidden" name="quantity" value="1">
-                <button type="button" class="act" id="buyBtn"><b class="key">B</b> <span id="buyText">Add to bag</span></button>
+                <button type="button" class="hbtn gold" id="buyBtn"><span id="buyText" th:text="#{hero.add}">Add to bag</span></button>
             </form>
         </div>
     </div>
@@ -125,7 +125,7 @@
             $('pCat').textContent = d.cat.toUpperCase(); $('pName').textContent = d.name;
             $('pPrice').textContent = '$' + d.price;
             $('pStock').textContent = +d.stock > 0 ? d.stock + ' ' + H.left : H.sold;
-            $('buyText').textContent = +d.stock > 0 ? H.add + ' · ' + d.price : H.sold;
+            $('buyText').textContent = +d.stock > 0 ? H.add + ' · ' + $('pPrice').textContent : H.sold;
             $('pSku').textContent = d.sku; $('pDesc').textContent = d.desc;
             $('pId').value = d.id; $('pLink').href = '/products/' + d.id;
             $('buyBtn').disabled = +d.stock <= 0;

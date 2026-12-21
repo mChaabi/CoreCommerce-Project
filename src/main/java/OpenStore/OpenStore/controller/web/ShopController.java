@@ -10,6 +10,7 @@ import OpenStore.OpenStore.service.*;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -29,11 +30,49 @@ public class ShopController {
     private final AddressService addresses;
     private final UserService users;
     private final DeliveryService delivery;
+    private final MessageSource messages;
 
     public record Line(ProductDtos.ProductResponse p, ProductDtos.VariantResponse v, int qty) {
         public BigDecimal total() { return p.price().multiply(BigDecimal.valueOf(qty)); }
     }
 
+    @PostMapping("/checkout/address")
+    public String saveAddress(@Valid @ModelAttribute AddressDtos.AddressRequest request, BindingResult result,
+                              @RequestParam(required = false) String now, Principal me, Locale locale, RedirectAttributes flash) {
+        if (result.hasErrors()) flash.addFlashAttribute("error", messages.getMessage("addr.err", null, locale));
+        else addresses.create(userId(me), request);
+        return "redirect:/checkout" + (now != null ? "?now=1" : "");
+    }
+
+    @PostMapping("/checkout/order")
+    public String order(@RequestParam Long addressId, @RequestParam(required = false) String now,
+                        Principal me, HttpSession session, Locale locale, RedirectAttributes flash) {
+        var cart = items(session, now != null);
+        if (cart.isEmpty()) return "redirect:/cart";
+        var lines = cart.entrySet().stream()
+                .map(e -> new OrderDtos.OrderItemRequest(e.getKey(), e.getValue())).toList();
+        try {
+            var placed = orders.createOrder(userId(me),
+                    new OrderDtos.CreateOrderRequest(addressId, PaymentMethod.CASH_ON_DELIVERY, lines));
+            flash.addFlashAttribute("sent", messages.getMessage("msg.orderConfirmed", new Object[]{placed.orderNumber()}, locale));
+        } catch (InsufficientStockException e) {
+            flash.addFlashAttribute("sent", messages.getMessage("msg.soldOutNow", null, locale));
+            return "redirect:/";
+        }
+        cart.clear();
+        return "redirect:/orders";
+    }
+
+    @PostMapping("/orders/{id}/cancel")
+    public String cancel(@PathVariable Long id, Principal me, Locale locale, RedirectAttributes flash) {
+        try {
+            orders.cancelOwnOrder(userId(me), id);
+            flash.addFlashAttribute("sent", messages.getMessage("msg.orderCancelled", null, locale));
+        } catch (InvalidOrderStateException e) {
+            flash.addFlashAttribute("sent", messages.getMessage("msg.cancelOnlyPending", null, locale));
+        }
+        return "redirect:/orders";
+    }
 
 
     // "bag" = normal shopping bag, "now" = a single item the customer is ordering right away

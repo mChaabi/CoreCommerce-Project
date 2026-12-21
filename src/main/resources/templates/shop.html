@@ -10,10 +10,9 @@
     <div class="row between">
         <h1 th:text="${category.isBlank()} ? #{shop.allProducts} : ${title}">All products</h1>
         <div class="row">
-            <span th:text="#{shop.products}">products</span></p>
+            <p><b th:text="${page.totalElements}">0</b> <span th:text="#{shop.products}">products</span></p>
             <div class="viewby"><span th:text="#{shop.viewBy}">View by</span>
-                <button type="button" data-cols="3">3</button><button type="button" data-cols="4">4</button><button type="button" data-cols="6">6</button>
-            </div>
+                <button type="button" data-cols="3">3</button><button type="button" data-cols="4">4</button><button type="button" data-cols="6">6</button></div>
         </div>
     </div>
     <div class="tabs">

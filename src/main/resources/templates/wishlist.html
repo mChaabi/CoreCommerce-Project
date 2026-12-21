@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My wishlist - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+    <title th:text="#{wl.title} + ' - Veloura'">My wishlist - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 <main data-wishlist>
-    <h1>My wishlist</h1>
-    <p class="box" th:if="${#lists.isEmpty(items)}">Nothing saved yet. Tap the heart on any product to keep it here.
-        <a th:href="@{/shop}"><u>Browse the shop</u></a></p>
-    <p class="box" th:if="${!loggedIn and !#lists.isEmpty(items)}">Sign in to keep your list on every device.
-        <a th:href="@{/login}"><u>Sign in</u></a></p>
+    <h1 th:text="#{wl.title}">My wishlist</h1>
+    <p class="box" th:if="${#lists.isEmpty(items)}"><span th:text="#{wl.empty}">Nothing saved yet.</span>
+        <a th:href="@{/shop}"><u th:text="#{wl.browse}">Browse the shop</u></a></p>
+    <p class="box" th:if="${!loggedIn and !#lists.isEmpty(items)}"><span th:text="#{wl.signin}">Sign in to keep your list.</span>
+        <a th:href="@{/login}"><u th:text="#{nav.signin}">Sign in</u></a></p>
     <div class="grid">
         <th:block th:each="p : ${items}"><div th:replace="~{fragments/card :: card(${p})}"></div></th:block>
     </div>

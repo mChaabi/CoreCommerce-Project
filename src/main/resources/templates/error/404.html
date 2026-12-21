@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Page not found - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+    <title th:text="#{err.404.title}">Page not found</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
 <body>
 <main class="auth" style="text-align:center">
     <p class="price" style="font-size:5rem">404</p>
-    <h1>We can't find that page</h1>
-    <p>The link may be old, or the product is no longer available.</p>
-    <p><a class="pill buy" th:href="@{/shop}">Back to the shop</a></p>
+    <h1 th:text="#{err.404.title}">We can't find that page</h1>
+    <p th:text="#{err.404.text}">The link may be old.</p>
+    <p><a class="pill buy" th:href="@{/shop}" th:text="#{err.back}">Back to the shop</a></p>
 </main>
 </body>
 </html>

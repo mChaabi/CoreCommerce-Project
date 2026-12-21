@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
- <title>My orders - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+ <title th:text="#{orders.title} + ' - Veloura'">My orders - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 <main>
- <h1>My orders</h1>
- <p th:if="${#lists.isEmpty(orders)}">No orders yet. <a th:href="@{/}"><u>Start shopping</u></a></p>
+ <h1 th:text="#{orders.title}">My orders</h1>
+ <p th:if="${#lists.isEmpty(orders)}"><span th:text="#{orders.empty}">No orders yet.</span>
+  <a th:href="@{/}"><u th:text="#{orders.start}">Start shopping</u></a></p>
 
  <article class="order" th:each="o : ${orders}">
   <div class="order-head">
-   <div><strong th:text="${o.orderNumber()}"></strong><small th:text="'Placed on ' + ${o.createdAt().toLocalDate()}"></small></div>
-   <span class="tag" th:classappend="${o.status().name() == 'CANCELLED'} ? 'cancelled'" th:text="${o.status()}"></span>
+   <div><strong th:text="${o.orderNumber()}"></strong><small th:text="#{order.placed(${'' + o.createdAt().toLocalDate()})}"></small></div>
+   <span class="tag" th:classappend="${o.status().name() == 'CANCELLED'} ? 'cancelled'"
+         th:text="${#messages.msg('order.status.' + o.status())}">PENDING</span>
   </div>
 
   <ol class="track" th:unless="${o.status().name() == 'CANCELLED'}">
-   <li th:each="s, i : ${steps}" th:classappend="${i.index <= o.status().ordinal()} ? 'done'" th:text="${s}"></li>
+   <li th:each="i : ${#numbers.sequence(0, 3)}" th:classappend="${i <= o.status().ordinal()} ? 'done'"
+       th:text="${#messages.msg('order.step.' + i)}">Received</li>
   </ol>
 
   <ul class="items">
@@ -24,28 +27,29 @@
     <div>
      <a th:href="@{/products/{id}(id=${i.productId()})}"><strong th:text="${i.productName()}"></strong></a>
      <small th:if="${!i.label().isEmpty()}" th:text="${i.label()}"></small>
-     <small th:text="'Quantity ' + ${i.quantity()}"></small>
+     <small th:text="#{pd.quantity} + ' ' + ${i.quantity()}"></small>
     </div>
     <b th:text="'$' + ${#numbers.formatDecimal(i.lineTotal(), 1, 2)}"></b>
    </li>
   </ul>
 
   <div class="order-foot">
-   <a class="pill" target="_blank" th:href="@{/orders/{id}/invoice(id=${o.id()})}">Invoice</a>
+   <div><small th:text="#{checkout.deliverTo}">Deliver to</small><span th:text="${o.shippingAddress().fullName() + ', ' + o.shippingAddress().city()}"></span></div>
+   <div><small th:text="#{order.payment}">Payment</small><span th:text="#{about.v2.t}">Pay on delivery</span></div>
+   <div><small th:text="#{checkout.delivery}">Delivery</small>
+    <span th:text="${o.deliveryFee().signum() == 0} ? #{checkout.free} : '$' + ${#numbers.formatDecimal(o.deliveryFee(), 1, 2)}"></span></div>
+   <div><small th:text="#{pd.total}">Total</small><b class="price" th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b></div>
+   <a class="pill" target="_blank" th:href="@{/orders/{id}/invoice(id=${o.id()})}" th:text="#{order.invoice}">Invoice</a>
    <a class="pill" th:href="@{/orders/{id}/invoice/pdf(id=${o.id()})}">PDF</a>
-   <div><small>Deliver to</small><span th:text="${o.shippingAddress().fullName() + ', ' + o.shippingAddress().city()}"></span></div>
-   <div><small>Delivery</small><span th:text="${o.deliveryFee().signum() == 0} ? 'Free' : '$' + ${#numbers.formatDecimal(o.deliveryFee(), 1, 2)}"></span></div>
-   <div><small>Payment</small><span>Pay on delivery</span></div>
-   <div><small>Total</small><b class="price" th:text="'$' + ${#numbers.formatDecimal(o.totalAmount(), 1, 2)}"></b></div>
    <form th:if="${o.status().name() == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${o.id()})}"
-         method="post" data-confirm="Cancel this order?"><button class="pill">Cancel order</button></form>
+         method="post" th:data-confirm="#{order.cancelConfirm}">
+    <button class="pill" th:text="#{order.cancel}">Cancel order</button>
+   </form>
   </div>
  </article>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <script th:src="@{/js/shop.js}" defer></script>
-<script>
- document.querySelectorAll('form[data-confirm]').forEach(f => f.onsubmit = () => confirm(f.dataset.confirm));
-</script>
+<script>document.querySelectorAll('form[data-confirm]').forEach(f => f.onsubmit = () => confirm(f.dataset.confirm));</script>
 </body>
 </html>

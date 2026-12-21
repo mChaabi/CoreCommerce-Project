@@ -37,12 +37,12 @@ public class ReviewService {
         Object[] row = reviews.summary(productId).get(0);
         var summary = new Summary(row[0] == null ? 0 : ((Number) row[0]).doubleValue(), ((Number) row[1]).longValue());
 
-        if (me == null) return new Panel(summary, items, false, "Sign in to review a product you received.");
+        if (me == null) return new Panel(summary, items, false, "review.note.signin");
         User user = user(me);
         if (reviews.existsByUser_IdAndProduct_Id(user.getId(), productId))
-            return new Panel(summary, items, false, "Thank you, you already reviewed this product.");
+            return new Panel(summary, items, false, "review.note.already");
         if (!orderItems.hasReceived(user.getId(), productId, OrderStatus.DELIVERED))
-            return new Panel(summary, items, false, "Only customers who received this product can review it.");
+            return new Panel(summary, items, false, "review.note.received");
         return new Panel(summary, items, true, "");
     }
 
@@ -50,12 +50,12 @@ public class ReviewService {
     public void add(Principal me, Long productId, int rating, String comment) {
         User user = user(me);
         String text = comment.trim();
-        if (rating < 1 || rating > 5) throw new IllegalArgumentException("Choose 1 to 5 stars");
-        if (text.length() > 1000) throw new IllegalArgumentException("Your review is too long (1000 characters at most)");
+        if (rating < 1 || rating > 5) throw new IllegalArgumentException("review.err.rating");
+        if (text.length() > 1000) throw new IllegalArgumentException("review.err.long");
         if (reviews.existsByUser_IdAndProduct_Id(user.getId(), productId))
-            throw new IllegalArgumentException("You already reviewed this product");
+            throw new IllegalArgumentException("review.err.already");
         if (!orderItems.hasReceived(user.getId(), productId, OrderStatus.DELIVERED))
-            throw new IllegalArgumentException("Only customers who received this product can review it");
+            throw new IllegalArgumentException("review.err.received");
         reviews.save(Review.builder().rating(rating).comment(text).user(user)
                 .product(products.getReferenceById(productId)).build());
     }
