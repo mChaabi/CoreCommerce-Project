@@ -21,11 +21,9 @@ public class SettingsService {
     public record About(String title, String text, String image) {}
 
     public static final List<Theme> THEMES = List.of(
-            new Theme("noir", "Black and gold", "#111111", "#c9a24b", "#f7f5f0", "#e8e4da", "#141414"),
-            new Theme("emerald", "Emerald", "#0f4c3a", "#c9a24b", "#f4f7f4", "#dbe9e0", "#10261e"),
-            new Theme("mocha", "Mocha", "#4a2f27", "#d08c60", "#faf5f0", "#ecdcd0", "#2a1a14"),
-            new Theme("navy", "Navy", "#1d2c5a", "#e0b84c", "#f3f5fa", "#dfe4f1", "#121a38"),
-            new Theme("olive", "Olive", "#3d4a1f", "#c9a24b", "#f6f6ee", "#e3e6d0", "#1d2410") );
+            new Theme("veloura", "Black and gold", "#121315", "#d0aa70", "#f6f1e8", "#e9e1d2", "#17181b"),
+            new Theme("mocha", "Mocha", "#3b2a22", "#d0aa70", "#faf5ee", "#ece1d3", "#2a1a14"),
+            new Theme("navy", "Navy", "#1b2748", "#d0aa70", "#f3f5fa", "#dfe4f1", "#121a38"));
 
 
     private final SettingRepository repo;
@@ -35,7 +33,7 @@ public class SettingsService {
 
     private Map<String, String> defaults() {
         Map<String, String> d = new HashMap<>();
-        d.put("theme", "noir");
+        d.put("theme", "veloura");
         d.put("freeFrom", "100");            // set your real values in the admin
         d.put("defaultFee", "5");
         d.put("announcement", "");

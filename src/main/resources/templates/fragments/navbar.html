@@ -1,8 +1,18 @@
 <header th:fragment="navbar" class="nav" xmlns:th="http://www.thymeleaf.org">
     <style th:utext="${themeCss}"></style>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <symbol id="f-en" viewBox="0 0 60 30"><clipPath id="uk"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+            <path d="M0,0 v30 h60 v-30 z" fill="#00247d"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk)" stroke="#cf142b" stroke-width="4"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#cf142b" stroke-width="6"/></symbol>
+        <symbol id="f-fr" viewBox="0 0 60 30"><path fill="#0055a4" d="M0 0h20v30H0z"/><path fill="#fff" d="M20 0h20v30H20z"/><path fill="#ef4135" d="M40 0h20v30H40z"/></symbol>
+        <symbol id="f-ar" viewBox="0 0 60 30"><path fill="#c1272d" d="M0 0h60v30H0z"/>
+            <path fill="none" stroke="#006233" stroke-width="1.6" d="M30 7 L34.7 21.47 L22.39 12.53 L37.61 12.53 L25.3 21.47 Z"/></symbol>
+    </defs></svg>
+
     <div class="announce" th:if="${banner != null}">
-        <span th:text="${banner.text()}"></span>
-        <a th:if="${!banner.link().isBlank()}" th:href="@{${banner.link()}}" th:text="#{nav.learnMore}">Learn more</a>
+    <span class="announce-in"><span th:text="${banner.text()}"></span>
+      <a th:if="${!banner.link().isBlank()}" th:href="@{${banner.link()}}" th:text="#{nav.learnMore}">Learn more</a></span>
     </div>
     <a class="brand" th:href="@{/}">Veloura</a>
 
@@ -25,32 +35,48 @@
         <a class="pill" th:href="@{/wishlist}" th:aria-label="#{nav.wishlist}">♥ <b class="badge" id="wishCount"
                                                                                     th:text="${wishIds.size()}" th:hidden="${wishIds.isEmpty()}">0</b></a>
         <a class="pill" id="bagBtn" th:href="@{/cart}"><span th:text="#{nav.bag}">Bag</span> <b class="badge" id="bagCount" th:text="${bagCount}">0</b></a>
-        <select class="lang-select" th:aria-label="#{nav.language}"
-                onchange="const u = new URL(location.href); u.searchParams.set('lang', this.value); location.href = u">
-            <option value="en" th:selected="${#locale.language == 'en'}">English</option>
-            <option value="fr" th:selected="${#locale.language == 'fr'}">Français</option>
-            <option value="ar" th:selected="${#locale.language == 'ar'}">العربية</option>
-        </select>
+
+        <div class="langs" role="group" th:aria-label="#{nav.language}">
+            <button type="button" class="flag-btn" data-lang="en" title="English" aria-label="English" th:aria-pressed="${#locale.language == 'en'}"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><use href="#f-en"/></svg></button>
+            <button type="button" class="flag-btn" data-lang="fr" title="Français" aria-label="Français" th:aria-pressed="${#locale.language == 'fr'}"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><use href="#f-fr"/></svg></button>
+            <button type="button" class="flag-btn" data-lang="ar" title="العربية" aria-label="العربية" th:aria-pressed="${#locale.language == 'ar'}"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><use href="#f-ar"/></svg></button>
+        </div>
+
         <a class="pill buy" th:unless="${loggedIn}" th:href="@{/login}" th:text="#{nav.signin}">Sign in</a>
         <form th:if="${loggedIn}" th:action="@{/logout}" method="post"><button class="pill" th:text="#{nav.signout}">Sign out</button></form>
     </nav>
 
     <p class="toast" th:if="${sent}" th:text="${sent}"></p>
 
-    <dialog id="contact">
-        <form class="fields" th:action="@{/contact}" method="post" style="max-width:none">
+    <dialog id="contact" class="contact">
+        <div class="c-side">
+            <span class="c-logo">Veloura</span>
             <h2 th:text="#{contact.title}">Contact us</h2>
-            <input name="name" th:placeholder="#{contact.name}" required maxlength="100">
-            <input name="email" type="email" th:placeholder="#{contact.email}" required maxlength="150">
-            <input name="phone" type="tel" th:placeholder="#{contact.phone}" maxlength="30" autocomplete="tel">
+            <p th:text="#{contact.intro}">Questions about a size, an order or a delivery?</p>
+            <a class="c-line" target="_blank" rel="noopener" th:href="@{https://wa.me/{n}(n=${whatsapp},text=#{wa.hello})}"
+               th:data-wa="${whatsapp}" th:data-text="#{wa.hello}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+                WhatsApp
+            </a>
+        </div>
+        <form class="c-form" th:action="@{/contact}" method="post">
+            <button type="button" class="c-close" data-close-dialog th:aria-label="#{common.close}">✕</button>
+            <label class="f" style="--i:0"><input name="name" placeholder=" " required maxlength="100"><span th:text="#{contact.name}">Your name</span></label>
+            <label class="f" style="--i:1"><input name="email" type="email" placeholder=" " required maxlength="150"><span th:text="#{contact.email}">Your email</span></label>
+            <label class="f" style="--i:2"><input name="phone" type="tel" placeholder=" " maxlength="30" autocomplete="tel"><span th:text="#{contact.phone}">Phone</span></label>
             <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <textarea name="message" th:placeholder="#{contact.message}" required maxlength="2000"></textarea>
-            <button class="pill buy" th:text="#{contact.send}">Send</button>
+            <label class="f" style="--i:3"><textarea name="message" placeholder=" " required maxlength="2000"></textarea><span th:text="#{contact.message}">Your message</span></label>
+            <button class="pill buy" style="--i:4" th:text="#{contact.send}">Send</button>
         </form>
     </dialog>
+
     <script>
         document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => document.getElementById(b.dataset.open).showModal());
         document.querySelectorAll('dialog').forEach(d => d.onclick = e => { if (e.target === d) d.close(); });
+        document.querySelectorAll('[data-close-dialog]').forEach(b => b.onclick = () => b.closest('dialog').close());
+        document.querySelectorAll('.flag-btn').forEach(b => b.onclick = () => {
+            const u = new URL(location.href); u.searchParams.set('lang', b.dataset.lang); location.href = u;
+        });
     </script>
 
     <div class="overlay" data-close></div>

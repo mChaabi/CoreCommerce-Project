@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in - Veloura</title>
+    <title th:text="#{nav.signin} + ' - Veloura'">Sign in - Veloura</title>
     <link rel="stylesheet" th:href="@{/css/shop.css}">
     <style>
         body{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;background:linear-gradient(135deg,#0b0b0b,#262013)}
@@ -37,7 +37,7 @@
             </div>
         </div>
     </div>
-    <h2>Find your next <em>favourite pair</em>.</h2>
+    <h2 th:utext="#{login.tagline}">Find your next <em>favourite piece</em>.</h2>
 </section>
 
 <section class="right">
@@ -45,24 +45,24 @@
         <div class="flip" id="flip">
             <form class="box fields face" id="front" th:action="@{/login}" method="post">
                 <a class="brand" th:href="@{/}">Veloura</a>
-                <h1>Sign in</h1>
+                <h1 th:text="#{nav.signin}">Sign in</h1>
                 <p class="ok" th:if="${registered}" th:text="${registered}"></p>
                 <p class="error" th:if="${param.error}">Wrong email or password.</p>
-                <input type="email" name="username" placeholder="Email" required autocomplete="email" th:value="${email}">
-                <input type="password" name="password" placeholder="Password" required autocomplete="current-password">
-                <button class="pill buy">Sign in</button>
-                <button type="button" class="link" data-flip>New here? Create an account</button>
+                <input type="email" name="username" th:placeholder="#{login.email}" required autocomplete="email" th:value="${email}" th:text="#{login.wrong}">
+                <input type="password" name="password" th:placeholder="#{login.password}" required autocomplete="current-password" th:text="#{login.wrong}">
+                <button class="pill buy" th:text="#{nav.signin}">Sign in</button>
+                <button type="button" class="link" data-flip th:text="#{login.new}">New here? Create an account</button>
             </form>
 
             <form class="box fields face back" id="back" th:action="@{/register}" method="post">
                 <a class="brand" th:href="@{/}">Veloura</a>
-                <h1>Create account</h1>
+                <h1 th:text="#{login.create}">Create account</h1>
                 <p class="error" th:if="${registerError}" th:text="${registerError}"></p>
-                <input name="fullName" placeholder="Full name" required autocomplete="name" th:value="${name}">
+                <input name="fullName" required autocomplete="name" th:placeholder="#{checkout.fullName}" th:value="${name}">
                 <input type="email" name="email" placeholder="Email" required autocomplete="email" th:value="${email}">
-                <input type="password" name="password" placeholder="8+ characters, upper, lower, digit" required autocomplete="new-password">
-                <button class="pill buy">Create account</button>
-                <button type="button" class="link" data-flip>I already have an account</button>
+                <input type="password" name="password" th:placeholder="#{login.passwordHint}" required autocomplete="new-password">
+                <button class="pill buy" th:text="#{login.create}">Create account</button>
+                <button type="button" class="link" data-flip th:text="#{login.have}">I already have an account</button>
             </form>
         </div>
     </div>

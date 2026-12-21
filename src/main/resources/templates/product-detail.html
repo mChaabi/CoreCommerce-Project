@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +18,7 @@
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 
 <main class="pd">
- <div class="crumbs"><a th:href="@{/}">Home</a> / <a th:href="@{/shop}">Shop</a> / <span th:text="${product.name()}"></span></div>
+ <div class="crumbs"><a th:href="@{/}" th:text="#{pd.home}">Home</a> / <a th:href="@{/shop}" th:text="#{nav.shop}">Shop</a> / <span th:text="${product.name()}"></span></div>
 
  <div class="pd-grid">
   <div class="pd-media">
@@ -32,27 +32,28 @@
    <a class="rating" href="#reviews" th:if="${reviewPanel.summary().count() > 0}">
     <span class="stars" th:style="'--r:' + ${reviewPanel.summary().average()}"></span>
     <b th:text="${#numbers.formatDecimal(reviewPanel.summary().average(), 1, 1)}">4.5</b>
-    <span>(<span th:text="${reviewPanel.summary().count()}">2</span> reviews)</span>
+    <span>(<span th:text="${reviewPanel.summary().count()}">2</span> <span th:text="#{pd.reviewsWord}">reviews</span>)</span>
    </a>
 
    <div class="price-row">
     <span class="price" th:text="'$' + ${#numbers.formatDecimal(product.price(), 1, 2)}">$0.00</span>
     <span class="stock" th:classappend="${product.stockQty() <= 3} ? 'low'"
-          th:text="${product.stockQty() <= 0} ? 'Sold out' : (${product.stockQty() <= 3} ? 'Only ' + ${product.stockQty()} + ' left' : 'In stock')">In stock</span>
+          th:text="${product.stockQty() <= 0} ? #{common.soldOut} : (${product.stockQty() <= 3} ? #{bag.only(${'' + product.stockQty()})} : #{pd.inStock})">In stock</span>
    </div>
 
    <p class="lead" th:text="${product.description()}">Description</p>
 
-   <form class="pd-form" id="options" th:action="@{/cart/add}" method="post" th:data-price="${product.price()}">
-    <p class="box" th:if="${#lists.isEmpty(variants)}">This product is not available yet. Ask us on WhatsApp.</p>
+   <form class="pd-form" id="options" th:action="@{/cart/add}" method="post"
+         th:data-price="${product.price()}" th:data-cur="'$'" th:data-only="#{bag.only('#')}" th:data-sold="#{common.soldOut}">
+    <p class="box" th:if="${#lists.isEmpty(variants)}" th:text="#{pd.unavailable}">Not available yet.</p>
 
     <div class="opt" th:unless="${#lists.isEmpty(variants)}">
-     <div class="opt-head"><b>Colour</b><span id="pick"></span></div>
+     <div class="opt-head"><b th:text="#{pd.colour}">Colour</b><span id="pick"></span></div>
      <div class="swatches" id="swatches"></div>
     </div>
 
     <div class="opt" th:hidden="${!hasSizes}">
-     <div class="opt-head"><b>Size</b><span class="note" id="sizeNote"></span></div>
+     <div class="opt-head"><b th:text="#{pd.size}">Size</b><span class="note" id="sizeNote"></span></div>
      <div class="sizes" th:attr="data-single=${!hasSizes}">
       <label class="size" th:each="v : ${variants}" th:data-color="${v.color()}"
              th:data-hex="${v.colorHex()}" th:data-stock="${v.stock()}">
@@ -63,44 +64,43 @@
     </div>
 
     <div class="opt">
-     <b>Quantity</b>
+     <b th:text="#{pd.quantity}">Quantity</b>
      <div class="stepper">
-      <button type="button" data-step="-1" aria-label="One less">−</button>
-      <input type="number" name="quantity" id="qty" value="1" min="1" max="10" aria-label="Quantity">
-      <button type="button" data-step="1" aria-label="One more">+</button>
+      <button type="button" data-step="-1" th:aria-label="#{bag.less}">−</button>
+      <input type="number" name="quantity" id="qty" value="1" min="1" max="10" th:aria-label="#{pd.quantity}">
+      <button type="button" data-step="1" th:aria-label="#{bag.more}">+</button>
      </div>
     </div>
 
-    <p class="total">Total <b id="total"></b></p>
+    <p class="total"><span th:text="#{pd.total}">Total</span> <b id="total"></b></p>
 
     <div class="buy-row">
-     <button class="pill buy" data-buy th:formaction="@{/checkout/now}" th:disabled="${#lists.isEmpty(variants)}">Order now</button>
-     <button class="pill" data-buy th:disabled="${#lists.isEmpty(variants)}">Add to bag</button>
+     <button class="pill buy" data-buy th:formaction="@{/checkout/now}" th:disabled="${#lists.isEmpty(variants)}" th:text="#{pd.orderNow}">Order now</button>
+     <button class="pill" data-buy th:disabled="${#lists.isEmpty(variants)}" th:text="#{hero.add}">Add to bag</button>
     </div>
    </form>
 
    <ul class="trust">
-    <li>Pay on delivery</li>
-    <li>Return within <span th:text="${returnDays}">3</span> days</li>
+    <li th:text="#{about.v2.t}">Pay on delivery</li>
+    <li th:utext="#{pd.returnWithin(${'' + returnDays})}">Return within 3 days</li>
     <li><a class="link" target="_blank" rel="noopener"
-           th:href="@{https://wa.me/{n}(n=${whatsapp},text=${'Hello Veloura, I have a question about ' + product.name()})}"
-           th:data-wa="${whatsapp}" th:data-text="${'Hello Veloura, I have a question about ' + product.name()}">Ask us on WhatsApp</a></li>
+           th:href="@{https://wa.me/{n}(n=${whatsapp},text=${'Hello Veloura, ' + product.name()})}"
+           th:data-wa="${whatsapp}" th:data-text="${'Hello Veloura, ' + product.name()}" th:text="#{pd.whatsapp}">Ask us on WhatsApp</a></li>
    </ul>
 
    <div class="faq" style="max-width:none">
-    <div class="qa"><button type="button" aria-expanded="false">Product details</button>
-     <div class="ans"><div><p>Reference <b th:text="${product.sku()}">SKU</b><br><span th:text="${product.description()}"></span></p></div></div></div>
-    <div class="qa"><button type="button" aria-expanded="false">Delivery and returns</button>
-     <div class="ans"><div><p>You pay the courier in cash when your order arrives. You can return it within
-      <b th:text="${returnDays}">3</b> days after delivery, unworn and in its original packaging.
-      <a th:href="@{/help}"><u>Read more</u></a></p></div></div></div>
+    <div class="qa"><button type="button" aria-expanded="false" th:text="#{pd.details}">Product details</button>
+     <div class="ans"><div><p><span th:text="#{hero.ref}">Reference</span> <b th:text="${product.sku()}">SKU</b><br><span th:text="${product.description()}"></span></p></div></div></div>
+    <div class="qa"><button type="button" aria-expanded="false" th:text="#{footer.delivery}">Delivery and returns</button>
+     <div class="ans"><div><p><span th:utext="#{pd.deliveryText(${'' + returnDays})}"></span>
+      <a th:href="@{/help}"><u th:text="#{pd.readMore}">Read more</u></a></p></div></div></div>
    </div>
   </section>
  </div>
 
  <section class="sec reviews" id="reviews">
   <div class="row between">
-   <h2>Reviews</h2>
+   <h2 th:text="#{pd.reviews}">Reviews</h2>
    <span th:if="${reviewPanel.summary().count() > 0}">
         <span class="stars" th:style="'--r:' + ${reviewPanel.summary().average()}"></span>
         <b th:text="${#numbers.formatDecimal(reviewPanel.summary().average(), 1, 1)}">4.5</b>
@@ -110,27 +110,27 @@
 
   <form class="box fields" th:if="${reviewPanel.canReview()}"
         th:action="@{/products/{id}/reviews(id=${product.id()})}" method="post">
-   <div class="rate" role="radiogroup" aria-label="Rating">
+   <div class="rate" role="radiogroup">
     <label th:each="n : ${#numbers.sequence(5, 1)}"><input type="radio" name="rating" th:value="${n}" required><span>★</span></label>
    </div>
-   <textarea name="comment" maxlength="1000" placeholder="Tell others about the size, the quality, the delivery"></textarea>
-   <button class="pill buy">Send review</button>
+   <textarea name="comment" maxlength="1000" th:placeholder="#{pd.reviewPlaceholder}"></textarea>
+   <button class="pill buy" th:text="#{pd.sendReview}">Send review</button>
   </form>
   <p class="box" th:unless="${reviewPanel.canReview()}" th:text="${reviewPanel.note()}"></p>
 
   <article class="box review" th:each="r : ${reviewPanel.items()}">
    <div class="row between"><strong th:text="${r.author()}"></strong><small th:text="${r.date()}"></small></div>
-   <span class="stars" th:style="'--r:' + ${r.rating()}"></span> <span class="tag">Verified purchase</span>
+   <span class="stars" th:style="'--r:' + ${r.rating()}"></span> <span class="tag" th:text="#{pd.verified}">Verified purchase</span>
    <p th:text="${r.comment()}"></p>
    <form th:if="${isAdmin}" th:action="@{/admin/reviews/{id}/delete(id=${r.id()})}" method="post">
     <input type="hidden" name="productId" th:value="${product.id()}"><button class="link">Delete review</button>
    </form>
   </article>
-  <p th:if="${#lists.isEmpty(reviewPanel.items())}">No reviews yet.</p>
+  <p th:if="${#lists.isEmpty(reviewPanel.items())}" th:text="#{pd.noReviews}">No reviews yet.</p>
  </section>
 
  <section class="sec" th:if="${!#lists.isEmpty(related)}">
-  <h2>You may also like</h2>
+  <h2 th:text="#{pd.alsoLike}">You may also like</h2>
   <div class="grid">
    <th:block th:each="p : ${related}"><div th:replace="~{fragments/card :: card(${p})}"></div></th:block>
   </div>
@@ -142,26 +142,25 @@
 <div class="buybar" id="buyBar">
  <div><b th:text="'$' + ${#numbers.formatDecimal(product.price(), 1, 2)}">$0.00</b>
   <small class="bar-name" th:text="${product.name()}">Name</small></div>
- <button class="pill buy" form="options" data-buy th:disabled="${#lists.isEmpty(variants)}">Add to bag</button>
+ <button class="pill buy" form="options" data-buy th:disabled="${#lists.isEmpty(variants)}" th:text="#{hero.add}">Add to bag</button>
 </div>
 
 <script th:src="@{/js/shop.js}" defer></script>
 <script th:inline="none">
  const $ = id => document.getElementById(id);
- const form = $('options'), qty = $('qty'), box = $('swatches');
+ const form = $('options'), qty = $('qty'), box = $('swatches'), cur = form.dataset.cur;
  const sizes = [...document.querySelectorAll('.size')];
  const single = document.querySelector('.sizes').dataset.single === 'true';      // bags: no size to choose
  const colors = [...new Map(sizes.map(s => [s.dataset.color, s.dataset.hex])).entries()];
 
- // quantity limit, "only N left" note and total
- function refresh() {
+ function refresh() {                                   // quantity limit, "only N left" note and total
   const chosen = sizes.find(s => s.querySelector('input').checked);
   const left = chosen ? +chosen.dataset.stock : 10;
   qty.max = Math.max(1, Math.min(10, left));
   if (!(+qty.value >= 1)) qty.value = 1;
   if (+qty.value > +qty.max) qty.value = qty.max;
-  $('sizeNote').textContent = chosen && left <= 3 ? 'Only ' + left + ' left' : '';
-  $('total').textContent = '$' + (form.dataset.price * qty.value).toFixed(2);
+  $('sizeNote').textContent = chosen && left <= 3 ? form.dataset.only.replace('#', left) : '';
+  $('total').textContent = cur + (form.dataset.price * qty.value).toFixed(2);
  }
 
  function pick(color) {
@@ -172,10 +171,10 @@
   });
   box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.title === color));
   $('pick').textContent = color;
-  if (single) {                                                  // a bag colour that is sold out cannot be ordered
+  if (single) {                                        // a bag colour that is sold out cannot be ordered
    const ok = sizes.some(s => s.dataset.color === color && !s.querySelector('input').disabled);
    document.querySelectorAll('[data-buy]').forEach(b => b.disabled = !ok);
-   if (!ok) $('pick').textContent = color + ' (sold out)';
+   if (!ok) $('pick').textContent = color + ' (' + form.dataset.sold + ')';
   }
   refresh();
  }
@@ -197,8 +196,7 @@
  qty.oninput = refresh;
  form.addEventListener('change', e => { if (e.target.name === 'variantId') refresh(); });
 
- // the mobile buy bar slides up once the main buttons have scrolled away
- const bar = $('buyBar');
+ const bar = $('buyBar');                               // the mobile buy bar slides up once the buttons scroll away
  new IntersectionObserver(([e]) => {
   const show = !e.isIntersecting && e.boundingClientRect.top < 0;
   bar.classList.toggle('show', show);

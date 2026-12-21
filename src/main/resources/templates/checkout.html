@@ -1,61 +1,66 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar' ? 'rtl' : 'ltr'}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
- <title>Checkout - Veloura</title><link rel="stylesheet" th:href="@{/css/shop.css}"></head>
+ <title th:text="#{checkout.title} + ' - Veloura'">Checkout - Veloura</title>
+ <link rel="stylesheet" th:href="@{/css/shop.css}"></head>
 <body>
 <header th:replace="~{fragments/navbar :: navbar}"></header>
 <main>
- <h1>Checkout</h1>
- <p class="error" th:text="${error}"></p>
+ <h1 th:text="#{checkout.title}">Checkout</h1>
+ <p class="error" th:if="${error}" th:text="${error}"></p>
  <div class="checkout">
   <section>
    <form id="orderForm" class="box fields" th:if="${!#lists.isEmpty(addresses)}" th:action="@{/checkout/order}" method="post">
-    <h2>Deliver to</h2>
+    <input type="hidden" name="now" value="1" th:if="${now}">
+    <h2 th:text="#{checkout.deliverTo}">Deliver to</h2>
     <label class="choice" th:each="a, s : ${addresses}">
-     <input type="hidden" name="now" value="1" th:if="${now}">
      <input type="radio" name="addressId" th:value="${a.id()}" th:checked="${s.first}" th:data-fee="${fees.get(a.id())}">
-     <span th:text="${a.fullName()} + ', ' + ${a.street()} + ', ' + ${a.city()} + ' · ' + ${a.phone()}"></span>
+     <span th:text="${a.fullName() + ', ' + a.street() + ', ' + a.city() + ' - ' + a.phone()}"></span>
     </label>
    </form>
 
-   <aside class="box" th:data-subtotal="${total}">
-    <h2>Your order</h2>
-    <p class="row between" th:each="l : ${lines}">
-     <span th:text="${l.p().name() + ' (' + l.v().label() + ') × ' + l.qty()}"></span>
-     <b th:text="'$' + ${#numbers.formatDecimal(l.total(), 1, 2)}"></b>
-    </p>
-    <p class="row between"><span>Subtotal</span><b th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></b></p>
-    <p class="row between"><span>Delivery</span><b id="fee">-</b></p>
-    <p class="row between"><span>Total, pay on delivery</span><span class="price" id="grand"></span></p>
-    <button class="pill buy" form="orderForm" th:disabled="${#lists.isEmpty(addresses)}">Place order</button>
-   </aside>
-   <script th:inline="none">
-    const sub = +document.querySelector('[data-subtotal]').dataset.subtotal;
-    const money = n => '$' + n.toFixed(2);
-    function update() {                                   // the fee follows the chosen address
-     const r = document.querySelector('input[name=addressId]:checked');
-     const fee = r ? +r.dataset.fee : 0;
-     document.getElementById('fee').textContent = !r ? '-' : fee ? money(fee) : 'Free';
-     document.getElementById('grand').textContent = money(sub + fee);
-    }
-    document.addEventListener('change', e => { if (e.target.name === 'addressId') update(); });
-    update();
-   </script>
+   <details class="box" th:open="${#lists.isEmpty(addresses)}">
+    <summary><strong th:text="'+ ' + #{checkout.newAddress}">+ Add a new address</strong></summary>
+    <form class="fields" th:action="@{/checkout/address}" method="post">
+     <input type="hidden" name="now" value="1" th:if="${now}">
+     <input name="fullName" th:placeholder="#{checkout.fullName}" required>
+     <input name="phone" th:placeholder="#{checkout.phone}" required>
+     <input name="street" th:placeholder="#{checkout.street}" required>
+     <input name="city" th:placeholder="#{checkout.city}" required>
+     <input name="postalCode" th:placeholder="#{checkout.postal}">
+     <input name="country" value="Morocco" th:placeholder="#{checkout.country}" required>
+     <input type="hidden" name="isDefault" value="false">
+     <button class="pill" th:text="#{checkout.save}">Save address</button>
+    </form>
+   </details>
   </section>
 
-  <aside class="box">
-   <h2>Your order</h2>
+  <aside class="box" th:data-subtotal="${total}" th:data-cur="'$'" th:data-free="#{checkout.free}">
+   <h2 th:text="#{checkout.yourOrder}">Your order</h2>
    <p class="row between" th:each="l : ${lines}">
-    <span th:text="${l.p().name() + ' (' + l.v().label() + ') × ' + l.qty()}"></span>
+    <span th:text="${l.p().name() + ' (' + l.v().label() + ') x ' + l.qty()}"></span>
     <b th:text="'$' + ${#numbers.formatDecimal(l.total(), 1, 2)}"></b>
    </p>
-   <p class="row between"><span>Total, pay on delivery</span>
-    <span class="price" th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></span></p>
-   <button class="pill buy" form="orderForm" th:disabled="${#lists.isEmpty(addresses)}">Place order</button>
+   <p class="row between"><span th:text="#{bag.subtotal}">Subtotal</span><b th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></b></p>
+   <p class="row between"><span th:text="#{checkout.delivery}">Delivery</span><b id="fee">-</b></p>
+   <p class="row between"><span th:text="#{checkout.totalCod}">Total, pay on delivery</span><span class="price" id="grand"></span></p>
+   <button class="pill buy" form="orderForm" th:disabled="${#lists.isEmpty(addresses)}" th:text="#{checkout.place}">Place order</button>
   </aside>
  </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <script th:src="@{/js/shop.js}" defer></script>
+<script th:inline="none">
+ const side = document.querySelector('[data-subtotal]'), sub = +side.dataset.subtotal, cur = side.dataset.cur;
+ const money = n => cur + n.toFixed(2);
+ function update() {                                   // the fee follows the chosen address
+  const r = document.querySelector('input[name=addressId]:checked');
+  const fee = r ? +r.dataset.fee : 0;
+  document.getElementById('fee').textContent = !r ? '-' : fee ? money(fee) : side.dataset.free;
+  document.getElementById('grand').textContent = money(sub + fee);
+ }
+ document.addEventListener('change', e => { if (e.target.name === 'addressId') update(); });
+ update();
+</script>
 </body>
 </html>

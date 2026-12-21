@@ -88,9 +88,9 @@
         const H = hero.dataset;
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         // [top, light band, text, dark fill]; the page re-themes with each product
-        const themes = [['#161616','#2e2a24','#f6f0e1','#000000'], ['#b8923a','#ecd9a2','#1c1608','#2a210a'],
-            ['#2c2c2c','#4b4742','#f6f0e1','#000000'], ['#8c6a2f','#e3cf9e','#1a1306','#2a1f0a'],
-            ['#2a2018','#4d3d2b','#f6f0e1','#000000'], ['#b9a06a','#f1e6c8','#1f1808','#2b2208']];
+        const themes = [['#0d0c0b','#1b1713','#f1e9da','#000000'], ['#12100d','#2a2118','#f1e9da','#000000'],
+            ['#101012','#24211c','#f1e9da','#000000'], ['#15110d','#2d2319','#f1e9da','#000000'],
+            ['#0f0f0f','#201d19','#f1e9da','#000000'], ['#111214','#1f1c18','#f1e9da','#000000']];
         let i = 0, busy = false, queued = null, auto = null;
 
         const anim = (el, kf, o) => {
