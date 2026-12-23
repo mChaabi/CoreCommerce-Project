@@ -37,6 +37,7 @@ public class OrderService {
     private final OrderMapper orderMapper;
     private final ProductVariantRepository variantRepository;
     private final DeliveryService delivery;
+    private final InventoryService inventory;
     private final ApplicationEventPublisher events;
 
     public List<OrderDtos.OrderResponse> findUserOrders(Long userId) {
@@ -75,6 +76,7 @@ public class OrderService {
                     || variantRepository.decrementStockIfAvailable(variant.getId(), itemReq.quantity()) == 0) {
                 throw new InsufficientStockException(variant.getId(), itemReq.quantity());
             }
+            inventory.record(variant.getId(), -itemReq.quantity(), "WEB", order.getOrderNumber());
 
             computedTotal = computedTotal.add(product.getPrice().multiply(BigDecimal.valueOf(itemReq.quantity())));
             order.getItems().add(OrderItem.builder()
@@ -106,7 +108,6 @@ public class OrderService {
         events.publishEvent(new OrderPlacedEvent(response));
         return response;
     }
-
 
     // ---------- admin ----------
     public List<OrderDtos.OrderResponse> findAllForAdmin(OrderStatus status) {
@@ -157,6 +158,7 @@ public class OrderService {
             for (OrderItem item : order.getItems()) {            // the stock goes back to the shop
                 if (item.getVariant() != null) {
                     variantRepository.incrementStock(item.getVariant().getId(), item.getQuantity());
+                    inventory.record(item.getVariant().getId(), item.getQuantity(), "CANCEL", order.getOrderNumber());
                 }
             }
             if (payment != null && payment.getStatus() == PaymentStatus.COMPLETED) payment.setStatus(PaymentStatus.REFUNDED);
@@ -173,7 +175,6 @@ public class OrderService {
         order.setStatus(next);
         return orderMapper.toResponse(order);
     }
-
 
     private String generateOrderNumber() {
         return "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();

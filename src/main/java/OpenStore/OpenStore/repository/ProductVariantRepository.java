@@ -37,5 +37,26 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
             "group by v.product.id, v.color order by v.product.id, v.color")
     List<Object[]> findInStockColors();
 
+    @Modifying
+    @Query("""
+    UPDATE ProductVariant v
+    SET v.stockQty = v.stockQty - :qty
+    WHERE v.id = :id AND v.stockQty >= :qty
+    """)
+    int decreaseStockIfAvailable(@Param("id") Long id, @Param("qty") int qty);
+
+    @Query("select p.id, p.name, v.color, v.size, v.stockQty from ProductVariant v join v.product p where v.id = :id")
+    List<Object[]> snapshot(@Param("id") Long id);
+
+    @Query("select v.stockQty from ProductVariant v where v.id = :id")
+    Optional<Integer> stockOf(@Param("id") Long id);
+
+    @Modifying(flushAutomatically = true)
+    @Query("update ProductVariant v set v.stockQty = :stock where v.id = :id")
+    int updateStock(@Param("id") Long id, @Param("stock") int stock);
+
+    @Query("select v from ProductVariant v join fetch v.product p join fetch p.category order by p.name, v.color, v.size")
+    List<ProductVariant> findAllForInventory();
+
 
 }

@@ -5,6 +5,7 @@ import OpenStore.OpenStore.dto.ProductDtos;
 import OpenStore.OpenStore.exception.StoreException;
 import OpenStore.OpenStore.service.CategoryService;
 import OpenStore.OpenStore.service.ImageStorageService;
+import OpenStore.OpenStore.service.InventoryService;
 import OpenStore.OpenStore.service.ProductService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -32,6 +33,7 @@ public class AdminController {
     private final CategoryService categories;
     private final ImageStorageService images;
     private final Validator validator;                       // jakarta.validation.Validator
+    private final InventoryService inventory;
 
     @GetMapping
     public String home() { return "redirect:/admin/dashboard"; }
@@ -154,7 +156,7 @@ public class AdminController {
     @PostMapping("/products/{id}/variants/{variantId}/stock")
     public String stock(@PathVariable Long id, @PathVariable Long variantId, @RequestParam int stock,
                         RedirectAttributes flash) {
-        products.updateVariantStock(id, variantId, stock);
+        inventory.set(variantId, Math.max(0, Math.min(stock, 100_000)), "ADMIN", "Edited in the web admin");
         flash.addFlashAttribute("ok", "Stock updated.");
         return "redirect:/admin/products/" + id + "/edit";
     }

@@ -172,17 +172,6 @@ public class ShopController {
         return "orders";
     }
 
-    @PostMapping("/orders/{id}/cancel")
-    public String cancel(@PathVariable Long id, Principal me, RedirectAttributes flash) {
-        try {
-            orders.cancelOwnOrder(userId(me), id);
-            flash.addFlashAttribute("sent", "Your order was cancelled.");
-        } catch (InvalidOrderStateException e) {
-            flash.addFlashAttribute("sent", e.getMessage());
-        }
-        return "redirect:/orders";
-    }
-
     @PostMapping("/checkout/now")
     public String orderNow(@RequestParam Long variantId, @RequestParam int quantity, HttpSession session) {
         var variant = products.findVariant(variantId);
@@ -206,29 +195,4 @@ public class ShopController {
         return "checkout";
     }
 
-    @PostMapping("/checkout/address")
-    public String saveAddress(@Valid @ModelAttribute AddressDtos.AddressRequest request, BindingResult result,
-                              @RequestParam(required = false) String now, Principal me, RedirectAttributes flash) {
-        if (result.hasErrors()) flash.addFlashAttribute("error", result.getAllErrors().get(0).getDefaultMessage());
-        else addresses.create(userId(me), request);
-        return "redirect:/checkout" + (now != null ? "?now=1" : "");
-    }
-
-    @PostMapping("/checkout/order")
-    public String order(@RequestParam Long addressId, @RequestParam(required = false) String now,
-                        Principal me, HttpSession session, RedirectAttributes flash) {
-        var cart = items(session, now != null);
-        if (cart.isEmpty()) return "redirect:/cart";
-        var lines = cart.entrySet().stream()
-                .map(e -> new OrderDtos.OrderItemRequest(e.getKey(), e.getValue())).toList();
-        try {
-            var placed = orders.createOrder(userId(me),
-                    new OrderDtos.CreateOrderRequest(addressId, PaymentMethod.CASH_ON_DELIVERY, lines));
-            flash.addFlashAttribute("sent", "Order " + placed.orderNumber() + " confirmed. Pay on delivery.");
-        } catch (InsufficientStockException e) {
-            flash.addFlashAttribute("sent", "That size or colour just sold out. Please choose another.");
-            return "redirect:/";
-        }
-        cart.clear();
-        return "redirect:/orders";
-    }}
+ }

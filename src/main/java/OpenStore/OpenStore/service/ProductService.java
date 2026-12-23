@@ -146,6 +146,14 @@ public class ProductService {
     }
 
     @Transactional
+    public int decreaseVariantStockAtomic(Long variantId, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be positive");
+        }
+        return variantRepository.decrementStockIfAvailable(variantId, quantity);
+    }
+
+    @Transactional
     public List<ProductDtos.VariantResponse> addVariants(Long productId, List<ProductDtos.VariantRequest> requests) {
         Product product = getProductEntity(productId);
         List<ProductVariant> saved = new ArrayList<>();
